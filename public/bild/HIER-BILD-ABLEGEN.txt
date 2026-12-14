@@ -1,0 +1,6 @@
+Hier liegen das Winterbild und das Video für die Handys:
+
+  hintergrund.png  (oder .jpg / .webp) – steht immer hinter den Knöpfen
+  fahrt.mp4        – läuft während der Fahrt ohne Ton in Schleife
+
+Fehlt eine Datei, bleibt es beim grünen Hintergrund.

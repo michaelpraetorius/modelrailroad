@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a1a14">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Steuerung">
+  <title>Christbaum-Express · Steuerung</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="holz.css">
+  <style>
+    /* Tempo: zwei Knöpfe und dazwischen die Stufen als Lämpchen */
+    .tempo { display: flex; align-items: center; gap: 14px; }
+    .tempo button { flex: 1; min-height: 64px; font-size: 22px; }
+    .tempo button:disabled { opacity: .4; }
+    .stufen { display: flex; justify-content: center; gap: 9px; }
+    .stufen i {
+      width: 14px; height: 14px; border-radius: 50%;
+      background: rgba(0, 0, 0, .45); box-shadow: inset 0 0 0 1.5px #b8924a;
+      transition: background .3s, box-shadow .3s;
+    }
+    .stufen i.an { background: #e2b04a; box-shadow: 0 0 10px rgba(226, 176, 74, .7), inset 0 0 0 1.5px #f3d68a; }
+    /* „Losfahren“ ist länger als „Abfahrt“: etwas kleiner, damit es ins Emblem passt */
+    .start.emblem:not(.halt) .txt { font-size: clamp(22px, 7.6vw, 36px); }
+    .phase { margin: 0; text-align: center; font-family: Georgia, "Times New Roman", serif;
+      font-size: 22px; line-height: 1.25; min-height: 1.25em;
+      text-shadow: 0 1px 3px rgba(0,0,0,.9), 0 2px 16px rgba(0,0,0,.8); }
+  </style>
+</head>
+<body>
+  <div class="kulisse" aria-hidden="true">
+    <img id="kulissenbild" alt="">
+    <video id="kulissenvideo" muted playsinline loop preload="none"></video>
+  </div>
+  <div class="schnee" aria-hidden="true"></div>
+
+  <main>
+    <div class="unten">
+      <p id="phase" class="phase" aria-live="polite"></p>
+
+      <div id="fahren" hidden>
+        <div class="stufen" id="stufen" aria-hidden="true"></div>
+        <div class="tempo" style="margin-top:14px">
+          <button id="langsamer" class="holz nuss" type="button">Langsamer</button>
+          <button id="schneller" class="holz nuss" type="button">Schneller</button>
+        </div>
+      </div>
+
+      <p id="hinweis" class="hinweis" role="alert" hidden></p>
+
+      <button id="start" class="start holz emblem" type="button">
+        <span class="ueber" aria-hidden="true">Christbaum-Express</span>
+        <span class="txt">Losfahren</span>
+      </button>
+
+      <section id="knoepfe" class="knoepfe" aria-label="Glocke und Pfiff"></section>
+    </div>
+  </main>
+
+  <footer id="verbindung" class="verbindung"></footer>
+
+  <script src="kulisse.js"></script>
+  <script src="steuerung.js"></script>
+</body>
+</html>

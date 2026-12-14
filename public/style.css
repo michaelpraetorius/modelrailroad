@@ -1,0 +1,174 @@
+/* Christbaum-Express – Startseite.
+   Das Winterbild (während der Fahrt das Video) füllt den ganzen Bildschirm.
+   Darauf nur: der Name, ein großer Startknopf, klein Glocke und Pfiff. */
+:root {
+  --creme: #fff8ec;
+  --gold: #f3d08a;
+  --nacht: #0a1a14;
+  --glas: rgba(10, 22, 18, .38);
+  --rand: rgba(255, 248, 236, .55);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: var(--creme);
+  background: var(--nacht);
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+  overflow: hidden;
+}
+
+/* Ohne eigenes Bild: eine ruhige Winternacht */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(90% 55% at 50% 100%, #2b4a5e 0%, transparent 70%),
+    linear-gradient(#081410, #13283a);
+}
+
+/* ---------- Kulisse ---------- */
+.kulisse { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.kulisse img, .kulisse video {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: var(--bildmitte, 50% 50%);
+  opacity: 0; transition: opacity 1.4s ease;
+}
+.kulisse.mit-bild img { opacity: 1; }
+body.faehrt .kulisse.mit-video video { opacity: 1; }
+/* nur oben und unten ein Hauch Dunkel, damit die Schrift lesbar bleibt – das Bild bleibt frei */
+.kulisse::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(to bottom, rgba(0,0,0,.45) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 55%, rgba(0,0,0,.6) 100%);
+}
+
+/* ---------- Schnee ---------- */
+.schnee { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+.flocke {
+  position: absolute; top: -20px; width: 6px; height: 6px; border-radius: 50%;
+  background: #fff; opacity: .7;
+  animation: fallen linear infinite; will-change: transform;
+}
+@keyframes fallen { to { transform: translate3d(var(--drift, 20px), 110vh, 0); } }
+
+/* ---------- Aufbau ---------- */
+main {
+  position: relative; z-index: 2;
+  height: 100%;
+  max-width: 560px; margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 22px) 20px calc(env(safe-area-inset-bottom) + 34px);
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+
+h1 {
+  margin: 0; text-align: center;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400; font-size: 26px; letter-spacing: 1px;
+  color: var(--creme);
+  text-shadow: 0 1px 12px rgba(0,0,0,.6);
+}
+
+.unten { display: flex; flex-direction: column; gap: 16px; margin-top: auto; }
+
+button { font: inherit; color: inherit; border: 0; cursor: pointer; }
+
+/* ---------- Startknopf (Material in holz.css) ---------- */
+.start { width: 100%; min-height: 96px; font-size: 31px; transition: transform .08s ease, box-shadow .08s ease, min-height .4s, font-size .4s; }
+/* während der Fahrt: kleiner, dunkles Nussholz */
+.start.halt { min-height: 62px; font-size: 22px; }
+
+/* ---------- Fahrt ---------- */
+.fahrt { text-align: center; }
+.fahrt p {
+  margin: 0 0 14px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 23px; line-height: 1.25;
+  text-shadow: 0 1px 3px rgba(0,0,0,.9), 0 2px 16px rgba(0,0,0,.8);
+}
+
+
+/* ---------- Glocke und Pfiff: zwei Holzscheiben (holz.css) ---------- */
+.knoepfe { display: flex; justify-content: center; gap: 30px; padding-top: 4px; }
+.knopf { width: 80px; height: 80px; }
+.knopf .txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.knopf .sym { font-size: 30px; line-height: 1; } /* nur für Knöpfe ohne eigenes Zeichen */
+
+/* ---------- Hinweis ---------- */
+.hinweis {
+  margin: 0; padding: 4px 8px 0;
+  background: none; color: #f3ead8; font-family: Georgia, serif; font-style: italic;
+  font-size: 19px; font-weight: 400; text-align: center; line-height: 1.35;
+  text-shadow: 0 1px 8px rgba(0,0,0,.6);
+}
+
+.verbindung {
+  position: fixed; z-index: 2; left: 0; right: 0; bottom: 0;
+  text-align: center; padding-bottom: calc(env(safe-area-inset-bottom) + 8px);
+  font-size: 12px; opacity: .55;
+}
+.verbindung.weg { opacity: .9; color: #ffb3b3; }
+
+/* ---------- Programmwahl: Karussell ---------- */
+.wahl { display: flex; flex-direction: column; gap: 10px; }
+.wahl[hidden] { display: none; }
+.wischen { margin: 0; text-align: center; font-family: Georgia, serif; font-size: 18px;
+  color: #efe3c2; opacity: .8; text-shadow: 0 1px 3px #000; }
+.karussell {
+  display: flex; overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
+  /* so breit wie der Bildschirm (höchstens wie die Seite); jede Karte 90 %, die erste steht in der Mitte,
+     die Nachbarn schauen am Rand ein Stück herein */
+  --kw: min(100vw, 560px);
+  padding: 0 calc(var(--kw) * .05); margin: 0 -20px; scrollbar-width: none;
+  gap: calc(var(--kw) * .025);
+}
+.karussell::-webkit-scrollbar { display: none; }
+.karte { flex: 0 0 calc(var(--kw) * .90); min-width: 0; scroll-snap-align: center; scroll-snap-stop: always;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  transition: opacity .25s, transform .25s; }
+/* (doppelte Klasse, damit es vor holz.css gilt) */
+.karte .start.emblem.emblem:not(.halt) { width: 100%; aspect-ratio: 1.65 / 1; }
+.karte .start.emblem.emblem:not(.halt) .ueber { font-size: calc(var(--kw) * .085); }
+/* Schriftgröße passt app.js an, damit auch „Weihnachtsfahrt“ ins Schild passt */
+.karte .start.emblem.emblem:not(.halt) .txt { font-size: calc(var(--kw) * .095); white-space: nowrap; }
+.karte small { font-family: Georgia, serif; font-size: 19px; line-height: 1.3; color: #efe3c2; text-align: center;
+  text-shadow: 0 1px 3px #000, 0 2px 12px #000; }
+.karte.daneben { opacity: .55; transform: scale(.9); }
+.karte.daneben small { visibility: hidden; }
+.punkte { display: flex; justify-content: center; gap: 12px; }
+.punkte i { width: 13px; height: 13px; border-radius: 50%; background: rgba(239, 227, 194, .35); transition: background .25s; }
+.punkte i.an { background: #e2b04a; }
+
+/* ---------- Selbst fahren: Tempo ---------- */
+.stufen { display: flex; justify-content: center; gap: 9px; }
+.stufen i { width: 14px; height: 14px; border-radius: 50%;
+  background: rgba(0, 0, 0, .45); box-shadow: inset 0 0 0 1.5px #b8924a; transition: background .3s, box-shadow .3s; }
+.stufen i.an { background: #e2b04a; box-shadow: 0 0 10px rgba(226, 176, 74, .7), inset 0 0 0 1.5px #f3d68a; }
+.tempo { display: flex; align-items: center; gap: 14px; margin-top: 14px; }
+.tempo button { flex: 1; min-height: 64px; font-size: 22px; }
+.tempo button:disabled { opacity: .4; }
+
+@media (prefers-reduced-motion: reduce) { .flocke { display: none; } }
+@media (max-width: 360px) { .start { font-size: 27px; min-height: 92px; } .fahrt p { font-size: 21px; } }
+
+/* ---------- Version 33: Name in der Kopfzeile, kleines Schild mit Unterzeile darin ---------- */
+h1.kopf {
+  font-family: 'Pinyon Script', 'Snell Roundhand', cursive; font-size: clamp(38px, 11vw, 54px);
+  letter-spacing: 0; line-height: 1.1; color: #f1e6c6;
+  text-shadow: 2px 2px 0 #7d3022, 0 2px 14px rgba(0,0,0,.85);
+}
+.karussell { padding: 0 calc(var(--kw) * .13); gap: calc(var(--kw) * .03); }
+.karte { flex-basis: calc(var(--kw) * .74); }
+.karte .start.emblem.emblem:not(.halt) { aspect-ratio: 1.85 / 1; padding: 6% 12% 7%; gap: 4px; justify-content: center; }
+.karte .start.emblem.emblem:not(.halt) .ueber { display: none; }
+.karte .start.emblem.emblem:not(.halt) .txt { font-size: calc(var(--kw) * .062); }
+.karte .unter {
+  display: block; max-width: 80%; text-wrap: balance;
+  font-family: Georgia, serif; font-style: italic; font-size: calc(var(--kw) * .04); line-height: 1.25;
+  color: #efe3c2; text-transform: none; text-align: center; letter-spacing: 0;
+  text-shadow: 0 1px 2px #000, 0 0 8px rgba(0,0,0,.8);
+}
+.karte.daneben .unter { visibility: hidden; }

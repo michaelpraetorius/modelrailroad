@@ -1,0 +1,17 @@
+# Eigenes – bleibt nur auf dem Mac bzw. Pi
+einstellungen.json
+einstellungen.json.tmp
+protokoll/
+node-v*/
+public/musik/*
+!public/musik/HIER-MUSIK-ABLEGEN.txt
+!public/musik/kurz/
+public/musik/kurz/*
+!public/musik/kurz/.gitkeep
+public/bild/*
+!public/bild/HIER-BILD-ABLEGEN.txt
+public/klaenge/*
+!public/klaenge/.gitkeep
+*.zip
+_test.js
+.DS_Store

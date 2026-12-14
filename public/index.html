@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a1a14">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Christbaum-Express">
+  <title>Christbaum-Express</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="holz.css">
+</head>
+<body>
+  <div class="kulisse" aria-hidden="true">
+    <img id="kulissenbild" alt="">
+    <video id="kulissenvideo" muted playsinline loop preload="none"></video>
+  </div>
+  <div class="schnee" aria-hidden="true"></div>
+
+  <main>
+    <h1 class="kopf">Christbaum-Express</h1>
+
+    <div class="unten">
+      <div id="fahrt" class="fahrt" hidden>
+        <p id="fahrttext">Der Zug fährt!</p>
+        <div id="balkenbox" class="balken bast"><div id="balken"></div></div>
+      </div>
+
+      <!-- Selbst fahren: Tempo in sechs Stufen -->
+      <div id="fahren" hidden>
+        <div class="stufen" id="stufen" aria-hidden="true"></div>
+        <div class="tempo">
+          <button id="langsamer" class="holz nuss" type="button">Langsamer</button>
+          <button id="schneller" class="holz nuss" type="button">Schneller</button>
+        </div>
+      </div>
+
+      <p id="hinweis" class="hinweis" role="alert" hidden></p>
+
+      <!-- Programmwahl: nach links und rechts wischen, auf das Schild tippen -->
+      <div id="wahl" class="wahl">
+        <div id="karussell" class="karussell">
+          <div class="karte" data-art="weihnachtsfahrt">
+            <button class="start holz emblem" type="button" aria-label="Weihnachtsfahrt starten">
+              <span class="txt">Weihnachtsfahrt</span><span class="unter">Musik und Stimmen von deinem Gerät</span>
+            </button>
+          </div>
+          <div class="karte" data-art="kurz">
+            <button class="start holz emblem" type="button" aria-label="Kurze Runde starten">
+              <span class="txt">Kurze Runde</span><span class="unter">mit Musik von deinem Gerät</span>
+            </button>
+          </div>
+          <div class="karte" data-art="dialoge">
+            <button class="start holz emblem" type="button" aria-label="Weihnachtsfahrt mit Musik aus der Märklin CS3 starten">
+              <span class="txt">Weihnachtsfahrt</span><span class="unter">Musik aus der Märklin CS3</span>
+            </button>
+          </div>
+          <div class="karte" data-art="hintergrund">
+            <button class="start holz emblem" type="button" aria-label="Hintergrund: ganz langsam, nur Licht, ohne Ton">
+              <span class="txt">Hintergrund</span><span class="unter">ganz langsam, nur Licht, ohne Ton</span>
+            </button>
+          </div>
+          <div class="karte" data-art="manuell">
+            <button class="start holz emblem" type="button" aria-label="Selbst fahren">
+              <span class="txt">Selbst fahren</span><span class="unter">du bist der Lokführer</span>
+            </button>
+          </div>
+        </div>
+        <div id="punkte" class="punkte" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+
+      <button id="start" class="start holz halt nuss" type="button" hidden>
+        <span class="txt">Anhalten</span>
+      </button>
+
+      <section id="knoepfe" class="knoepfe" aria-label="Glocke und Pfiff"></section>
+    </div>
+  </main>
+
+  <footer id="verbindung" class="verbindung"></footer>
+
+  <script src="musik.js"></script>
+  <script src="kulisse.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

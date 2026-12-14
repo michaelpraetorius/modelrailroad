@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Christbaum-Express – Einrichtung</title>
+  <link rel="icon" href="icon.svg">
+  <style>
+    :root { --rot: #c8102e; --tanne: #0c3326; --gold: #f2c14e; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f4f1ea; color: #1d1d1d; }
+    main { max-width: 640px; margin: 0 auto; padding: 20px 16px 80px; }
+    h1 { font-family: Georgia, serif; color: var(--tanne); margin: 0 0 4px; }
+    h2 { font-size: 18px; margin: 28px 0 10px; color: var(--tanne); }
+    .klein { color: #666; font-size: 14px; }
+    section { background: #fff; border-radius: 14px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+    label { display: block; margin: 10px 0 4px; font-weight: 600; font-size: 14px; }
+    input, select { width: 100%; font: inherit; padding: 10px 12px; border: 1px solid #ccc; border-radius: 10px; background: #fff; }
+    input[type=checkbox] { width: auto; margin-right: 8px; transform: scale(1.3); }
+    .zeile { display: flex; gap: 10px; align-items: end; }
+    .zeile > * { flex: 1; }
+    .zeile > button { flex: none; }
+    .haken { display: flex; align-items: center; font-weight: 500; margin: 10px 0; }
+    button { font: inherit; padding: 10px 14px; border-radius: 10px; border: 1px solid #bbb; background: #fafafa; cursor: pointer; white-space: nowrap; }
+    button.haupt { background: var(--rot); border-color: var(--rot); color: #fff; font-weight: 700; }
+    button:disabled { opacity: .5; }
+    .funktion { display: grid; grid-template-columns: 1fr 90px auto auto; gap: 8px; align-items: center; margin: 8px 0; }
+    .funktion span { font-weight: 600; }
+    .status { padding: 8px 12px; border-radius: 10px; background: #eee; margin: 12px 0 0; }
+    .status.ok { background: #e3f6e8; color: #145a2a; }
+    .status.fehler { background: #fde8ea; color: #8e0b20; }
+    .leiste { position: sticky; bottom: 0; background: #f4f1ea; padding: 12px 0; display: flex; gap: 10px; }
+    .leiste button { flex: 1; padding: 14px; }
+    a { color: var(--rot); }
+  </style>
+</head>
+<body>
+<main>
+  <h1>🎄 Einrichtung</h1>
+  <p class="klein">Diese Seite ist für dich, nicht für die Familie. Die Familie bekommt <a href="/">die große Seite</a> über den <a href="/qr">QR-Code</a>.</p>
+  <div id="verbindung" class="status">Verbindung wird geprüft …</div>
+
+  <h2>1 · Central Station</h2>
+  <section>
+    <label for="host">IP-Adresse der CS3</label>
+    <input id="host" inputmode="decimal" placeholder="192.168.5.124">
+    <label for="musikEreignis">Ereignis für die Weihnachtsfahrt mit Musik aus der CS3 (Nummer in der CS3, leer = aus)</label>
+    <input id="musikEreignis" inputmode="numeric" placeholder="1">
+    <p class="klein">Das Ereignis „Sound Weihnachten“ hat die Nummer 1. Probe mit Ton – erst speichern:</p>
+    <div class="zeile">
+      <button type="button" data-test="cs3musik_an">Lied an</button>
+      <button type="button" data-test="cs3musik_aus">Lied aus</button>
+    </div>
+  </section>
+
+  <h2>2 · Lok</h2>
+  <section>
+    <div class="zeile">
+      <div>
+        <label for="lokwahl">Lok aus der CS3</label>
+        <select id="lokwahl"><option value="">– erst „Loks holen“ –</option></select>
+      </div>
+      <button id="lokshole" type="button">Loks holen</button>
+    </div>
+    <div class="klein" id="lokinfo"></div>
+    <details style="margin-top:12px">
+      <summary class="klein">Lok von Hand eintragen</summary>
+      <div class="zeile">
+        <div><label for="protokoll">Protokoll</label>
+          <select id="protokoll"><option value="mfx">mfx</option><option value="mm">Motorola (MM2)</option><option value="dcc">DCC</option></select></div>
+        <div><label for="adresse">Adresse</label><input id="adresse" type="number" min="1" max="16383"></div>
+        <button id="handuebernehmen" type="button">Übernehmen</button>
+      </div>
+      <p class="klein">Bei mfx ist das die Schienenadresse (SID), nicht die Lokadresse. Am einfachsten ist „Loks holen“.</p>
+    </details>
+    <label for="lokname">Name, der auf dem Telefon steht</label>
+    <input id="lokname" placeholder="z. B. Weihnachtsexpress">
+  </section>
+
+  <h2>3 · Funktionen der Lok</h2>
+  <section>
+    <p class="klein">Welche Funktionstaste (F0, F1, …) ist bei deiner Lok was? Mit „an“ und „aus“ direkt ausprobieren – dafür muss die Lok oben gespeichert sein.</p>
+    <div id="funktionen"></div>
+    <label for="tipp">Geräusch beim Antippen so lange an (Sekunden)</label>
+    <input id="tipp" type="number" min="0.3" max="10" step="0.1">
+  </section>
+
+  <h2>4 · Die Fahrt</h2>
+  <section>
+    <label for="art">Art der Fahrt</label>
+    <select id="art">
+      <option value="weihnachtsfahrt">Weihnachtsfahrt – mit Anheizen, Stimmen und Betriebsende (ca. 4 Min.)</option>
+      <option value="kurz">Kurze Runde – mit Musik und Lokgeräuschen, ohne Anheizen und ohne Stimmen (ca. 1½ Min.)</option>
+      <option value="dialoge">Weihnachtsfahrt mit Musik aus der Märklin CS3 – Stimmen vom Handy, das Lied aus der Central Station (ca. 4 Min.)</option>
+      <option value="still">Stille Runde – ohne Sound: nur Licht und Rauch, keine Stimmen, keine Musik (ca. 1½ Min.)</option>
+      <option value="hintergrund">Hintergrund – ganz langsam (Stufe 1), alle Lichter an, ohne jeden Ton</option>
+      <option value="einfach">Einfach – anfahren, fahren, anhalten</option>
+    </select>
+    <div class="zeile">
+      <div><label for="langsam">Langsam (%)</label><input id="langsam" type="number" min="5" max="60"></div>
+      <div><label for="gemuetlich">Gemütlich (%)</label><input id="gemuetlich" type="number" min="5" max="60"></div>
+    </div>
+    <div class="zeile">
+      <div><label for="rundeSek">Langsame Runde (Sek.)</label><input id="rundeSek" type="number" min="10" max="300"></div>
+      <div><label for="gemuetlichSek">Gemütliche Fahrt (Sek.)</label><input id="gemuetlichSek" type="number" min="15" max="600"></div>
+    </div>
+    <div class="zeile">
+      <div><label for="hintergrundStunden">Hintergrund-Modus: Stunden, dann hält der Zug an</label><input id="hintergrundStunden" type="number" min="0.25" max="12" step="0.25"></div>
+    </div>
+    <p class="klein">Tipp: Miss mit der Stoppuhr, wie lange die Lok bei „Langsam“ für eine Runde um den Baum braucht, und trag das bei „Langsame Runde“ ein.</p>
+    <label for="richtung">Fahrtrichtung</label>
+    <select id="richtung"><option value="egal">so lassen, wie sie gerade ist</option><option value="vor">vorwärts</option><option value="zurueck">rückwärts</option></select>
+    <label class="haken"><input type="checkbox" id="anheizen">Vorher anheizen (Feuer, Kohle, Pumpen)</label>
+    <label class="haken"><input type="checkbox" id="betriebsende">Nachher Betriebsende (Lok wird abgestellt)</label>
+  </section>
+
+  <h2>5 · Ausprobieren</h2>
+  <section>
+    <p><a href="/steuerung" style="color:inherit">Normale Steuerung öffnen</a> – selbst fahren: Losfahren, schneller, langsamer, Fahrt beenden. Ohne Musik. Adresse fürs Handy: <code id="steueradresse">/steuerung</code></p>
+    <div class="zeile" style="flex-wrap:wrap">
+      <button type="button" data-test="strom_an">Gleis-Strom an</button>
+      <button type="button" data-test="alles_aus">Alle Geräusche und Rauch aus</button>
+      <button type="button" data-test="strom_aus">Nothalt (Strom aus)</button>
+      <button type="button" data-test="richtung">Richtung wechseln</button>
+      <button type="button" id="probefahrt">Probefahrt</button>
+    </div>
+    <p class="klein">„Probefahrt“ startet genau das, was der rote Knopf auf dem Telefon startet. Vorher speichern.</p>
+  </section>
+
+  <div class="leiste">
+    <button class="haupt" id="speichern" type="button">Speichern</button>
+  </div>
+</main>
+<script src="einrichtung.js"></script>
+</body>
+</html>

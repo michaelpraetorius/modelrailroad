@@ -1,0 +1,154 @@
+'use strict';
+(() => {
+  const $ = (id) => document.getElementById(id);
+  let einst = null;
+  let loks = [];
+
+  const NAMEN = {
+    licht: 'Spitzensignal (Licht)', rauch: 'Rauch', geraeusch: 'Betriebsgeräusch', pfeife: 'Pfeife',
+    fuehrerstand: 'Führerstandslicht', feuerbuechse: 'Feuerbüchse', glocke: 'Glocke', pfiff: 'Kurzer Pfiff',
+    dampf: 'Dampf ablassen', triebwerk: 'Triebwerksbeleuchtung', wasserpumpe: 'Speisepumpe',
+    kohle: 'Kohle schaufeln', luftpumpe: 'Luftpumpe', schuettelrost: 'Schüttelrost',
+  };
+
+  const ZAHLEN = ['langsam', 'gemuetlich', 'rundeSek', 'gemuetlichSek', 'hintergrundStunden'];
+  const HAKEN = ['anheizen', 'betriebsende'];
+
+  function status(text, art) {
+    const s = $('verbindung');
+    s.textContent = text;
+    s.className = 'status ' + (art || '');
+  }
+
+  async function api(pfad, daten) {
+    const r = await fetch(pfad, daten === undefined ? {} : {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(daten),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.fehler || 'Fehler ' + r.status);
+    return d;
+  }
+
+  function funktionenBauen() {
+    const box = $('funktionen');
+    box.innerHTML = '';
+    for (const [schluessel, name] of Object.entries(NAMEN)) {
+      const z = document.createElement('div');
+      z.className = 'funktion';
+      z.innerHTML = `<span>${name}</span><input type="number" min="0" max="31" data-f="${schluessel}" aria-label="${name}: Funktionsnummer">
+        <button type="button" data-an="1">an</button><button type="button" data-an="0">aus</button>`;
+      z.querySelector('input').value = einst.funktionen[schluessel] ?? '';
+      z.querySelectorAll('button').forEach((b) => b.addEventListener('click', async () => {
+        const nr = z.querySelector('input').value;
+        if (nr === '') return;
+        try { await api('/api/test', { was: 'funktion', nr: Number(nr), an: b.dataset.an === '1' }); }
+        catch (e) { status(e.message, 'fehler'); }
+      }));
+      box.appendChild(z);
+    }
+  }
+
+  function fuellen() {
+    $('host').value = einst.cs3.host;
+    $('musikEreignis').value = einst.cs3.musikEreignis ?? '';
+    $('lokname').value = einst.lok.name || '';
+    $('tipp').value = einst.tippDauer;
+    const f = einst.fahrt;
+    for (const k of ZAHLEN) $(k).value = f[k];
+    $('richtung').value = f.richtung;
+    $('art').value = f.art;
+    for (const k of HAKEN) $(k).checked = f[k] !== false;
+    $('lokinfo').textContent = einst.lok.uid !== null && einst.lok.uid !== undefined
+      ? `Gespeichert: ${einst.lok.name || 'Lok'} (UID 0x${Number(einst.lok.uid).toString(16)})` : 'Noch keine Lok gespeichert.';
+    funktionenBauen();
+  }
+
+  function einsammeln() {
+    const e = structuredClone(einst);
+    e.cs3.host = $('host').value.trim() || e.cs3.host;
+    e.cs3.musikEreignis = $('musikEreignis').value.trim();
+    e.lok.name = $('lokname').value.trim();
+    e.tippDauer = Number($('tipp').value) || 1.5;
+    for (const i of document.querySelectorAll('#funktionen input')) {
+      e.funktionen[i.dataset.f] = i.value === '' ? null : Number(i.value);
+    }
+    for (const k of ZAHLEN) e.fahrt[k] = Number($(k).value) || 0;
+    e.fahrt.richtung = $('richtung').value;
+    e.fahrt.art = $('art').value;
+    for (const k of HAKEN) e.fahrt[k] = $(k).checked;
+    return e;
+  }
+
+  $('lokshole').addEventListener('click', async () => {
+    const b = $('lokshole');
+    b.disabled = true;
+    b.textContent = 'Hole …';
+    try {
+      loks = (await api('/api/loks')).loks;
+      const w = $('lokwahl');
+      w.innerHTML = '<option value="">– Lok wählen –</option>';
+      loks.forEach((l, i) => w.add(new Option(`${l.name}  (${l.typ || '?'}, Adresse ${l.adresse ?? '?'})`, i)));
+      const passt = loks.findIndex((l) => l.uid === einst.lok.uid);
+      if (passt >= 0) w.value = passt;
+      status(`${loks.length} Loks gefunden`, 'ok');
+    } catch (e) {
+      status(e.message, 'fehler');
+    } finally {
+      b.disabled = false;
+      b.textContent = 'Loks holen';
+    }
+  });
+
+  $('lokwahl').addEventListener('change', () => {
+    const l = loks[$('lokwahl').value];
+    if (!l) return;
+    einst.lok.uid = l.uid;
+    if (!$('lokname').value || loks.some((x) => x.name === $('lokname').value)) $('lokname').value = l.name;
+    const fn = l.funktionen && l.funktionen.length ? ' · belegte Funktionen: ' + l.funktionen.map((f) => 'F' + f.nr).join(', ') : '';
+    $('lokinfo').textContent = `Gewählt: ${l.name} (UID 0x${l.uid.toString(16)})${fn} – noch speichern!`;
+  });
+
+  $('handuebernehmen').addEventListener('click', async () => {
+    const a = $('adresse').value;
+    if (!a) return;
+    const { uid } = await api(`/api/uid?protokoll=${$('protokoll').value}&adresse=${encodeURIComponent(a)}`);
+    einst.lok.uid = uid;
+    $('lokinfo').textContent = `Von Hand: UID 0x${uid.toString(16)} – noch speichern!`;
+  });
+
+  $('speichern').addEventListener('click', async () => {
+    try {
+      einst = await api('/api/einstellungen', einsammeln());
+      fuellen();
+      status('Gespeichert ✓', 'ok');
+      setTimeout(pruefen, 1500);
+    } catch (e) { status(e.message, 'fehler'); }
+  });
+
+  document.querySelectorAll('[data-test]').forEach((b) => b.addEventListener('click', async () => {
+    try { await api('/api/test', { was: b.dataset.test }); status('Gesendet ✓', 'ok'); }
+    catch (e) { status(e.message, 'fehler'); }
+  }));
+
+  $('probefahrt').addEventListener('click', async () => {
+    try { await api('/api/start', {}); status('Probefahrt läuft – auf dem Telefon siehst du den Fortschritt', 'ok'); }
+    catch (e) { status(e.message, 'fehler'); }
+  });
+
+  async function pruefen() {
+    try {
+      const z = await api('/api/zustand');
+      status(z.verbunden ? `Verbunden mit der Central Station (${einst.cs3.host}) ✓ · ${z.stand}` : `Keine Verbindung zur Central Station unter ${einst.cs3.host} · ${z.stand}`, z.verbunden ? 'ok' : 'fehler');
+    } catch { status('Server nicht erreichbar', 'fehler'); }
+  }
+
+  (async () => {
+    einst = await api('/api/einstellungen');
+    fuellen();
+    pruefen();
+  })();
+  // volle Adresse der normalen Steuerung anzeigen
+  fetch('/api/adressen').then((r) => r.json()).then((d) => {
+    if (d.adressen && d.adressen[0]) $('steueradresse').textContent = d.adressen[0] + 'steuerung';
+  }).catch(() => {});
+})();
