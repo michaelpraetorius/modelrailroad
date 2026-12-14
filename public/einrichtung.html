@@ -46,8 +46,8 @@
     <input id="host" inputmode="decimal" placeholder="192.168.5.124">
     <label for="musikEreignis">Ereignis für die Weihnachtsfahrt mit Musik aus der CS3 (Nummer in der CS3, leer = aus)</label>
     <input id="musikEreignis" inputmode="numeric" placeholder="1">
-    <label for="musikEreignisKurz">Ereignis für die Kurze Runde (Nummer in der CS3, leer = Lied vom Handy)</label>
-    <input id="musikEreignisKurz" inputmode="numeric" placeholder="leer = Handy">
+    <label for="musikEreignisKurz">Ereignis für die Kurze Runde mit Musik aus der CS3 (Nummer in der CS3, leer = dieses Schild gibt es nicht)</label>
+    <input id="musikEreignisKurz" inputmode="numeric" placeholder="z. B. 2">
     <p class="klein">Das Ereignis „Sound Weihnachten“ hat die Nummer 1. Probe mit Ton – erst speichern:</p>
     <div class="zeile" style="flex-wrap:wrap">
       <button type="button" data-test="cs3musik_an">Lied Weihnachtsfahrt an</button>
@@ -94,6 +94,7 @@
     <select id="art">
       <option value="weihnachtsfahrt">Weihnachtsfahrt – mit Anheizen, Stimmen und Betriebsende (ca. 4 Min.)</option>
       <option value="kurz">Kurze Runde – mit Musik und Lokgeräuschen, ohne Anheizen und ohne Stimmen (ca. 1½ Min.)</option>
+      <option value="kurzcs3">Kurze Runde mit Musik aus der Märklin CS3 (ca. 1½ Min.)</option>
       <option value="dialoge">Weihnachtsfahrt mit Musik aus der Märklin CS3 – Stimmen vom Handy, das Lied aus der Central Station (ca. 4 Min.)</option>
       <option value="still">Stille Runde – ohne Sound: nur Licht und Rauch, keine Stimmen, keine Musik (ca. 1½ Min.)</option>
       <option value="hintergrund">Hintergrund – ganz langsam (Stufe 1), alle Lichter an, ohne jeden Ton</option>

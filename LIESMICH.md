@@ -8,8 +8,10 @@ eine große, einfache Seite:
   nie aus Versehen. Nach dem Neuladen steht immer die Weihnachtsfahrt in der Mitte.
   - **Weihnachtsfahrt** · „Musik und Stimmen von deinem Gerät“ (ca. 4 Min.)
   - **Kurze Runde** · „mit Musik von deinem Gerät“ – eigenes kurzes Lied aus
-    `public/musik/kurz/` (ca. 1½ Min.). Ist in der Einrichtung ein CS3-Ereignis für die Kurze
-    Runde eingetragen, kommt das Lied stattdessen aus der Central Station („Musik aus der Märklin CS3“).
+    `public/musik/kurz/` (ca. 1½ Min.).
+  - **Kurze Runde** · „Musik aus der Märklin CS3“ – dieselbe Runde, das Lied kommt aus der
+    Central Station. Dieses Schild erscheint nur, wenn in der Einrichtung ein CS3-Ereignis für
+    die Kurze Runde eingetragen ist (danach die Seite auf dem Handy einmal neu laden).
   - **Weihnachtsfahrt** · „Musik aus der Märklin CS3“ – dieselbe Fahrt mit Stimmen vom Handy;
     das Lied kommt aus dem Lautsprecher der Central Station (ca. 4 Min., siehe unten)
   - **Hintergrund** · „ganz langsam, nur Licht, ohne Ton“ – Stufe 1 (Einstellung „Langsam“),
@@ -76,8 +78,9 @@ wieder angehalten. Die Handys spielen dabei nur Stimmen und Wind.
 - Technik: wie die CS3-WebApp per socket.io (`automatic_data`, `state: start` bzw. `pause`),
   nachgebaut ohne npm in `lib/cs3ereignis.js`.
 - **Kurze Runde aus der CS3:** auf der CS3 ein zweites Ereignis anlegen (Handbetrieb, spielt
-  das kurze Lied als WAV), seine Nummer in der Einrichtung bei „Ereignis für die Kurze Runde“
-  eintragen. Leer = das Handy spielt das Lied aus `public/musik/kurz/`. Nummer herausfinden:
+  das kurze Lied als WAV), seine Nummer in der Einrichtung bei „Ereignis für die Kurze Runde mit
+  Musik aus der CS3“ eintragen. Dann gibt es das Schild „Kurze Runde · Musik aus der Märklin CS3“
+  zusätzlich zur Kurzen Runde mit Musik vom Handy. Leer = dieses Schild gibt es nicht. Nummer herausfinden:
   `node tools/cs3-ereignis.js` listet alle Ereignisse mit Nummer.
 - Im Terminal testen:
   `node tools/cs3-ereignis.js` (nur nachsehen), `… start 1`, `… stopp 1`, `… abbrechen 1`.
@@ -157,7 +160,7 @@ Kurzbefehl ausführen kann.
 Dann reicht „Hey Siri, Christbaum-Express“ – auch am HomePod (dort muss
 „Persönliche Anfragen“ für dein iPhone eingeschaltet sein).
 
-**Ein bestimmtes Programm:** `…/api/start?art=kurz` (oder `weihnachtsfahrt`, `dialoge`
+**Ein bestimmtes Programm:** `…/api/start?art=kurz` (oder `weihnachtsfahrt`, `kurzcs3`, `dialoge`
 für die Weihnachtsfahrt mit Musik aus der CS3, `still`). Ohne `art` gilt, was in der Einrichtung eingestellt ist.
 
 **Mit Verzögerung:** `…/api/start?in=30` startet die Fahrt in 30 Sekunden

@@ -199,6 +199,7 @@
   // ---------- Karussell ----------
   const karussell = $('karussell');
   const karten = [...karussell.querySelectorAll('.karte')];
+  $('punkte').innerHTML = '<i></i>'.repeat(karten.length); // ein Punkt je Schild
   const punkte = [...$('punkte').children];
   let gewaehlt = 0; // nach dem Laden immer die Weihnachtsfahrt
   function mitteKarte() {

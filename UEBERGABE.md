@@ -1,4 +1,4 @@
-# Christbaum-Express – Übergabe für die Weiterentwicklung (Stand: Version 36)
+# Christbaum-Express – Übergabe für die Weiterentwicklung (Stand: Version 37)
 
 Diese Datei ist für alle, die am Projekt weiterarbeiten – Menschen wie KI-Assistenten.
 Lies sie ganz, dann `LIESMICH.md` (Bedienung und Einrichtung).
@@ -46,7 +46,7 @@ installieren*.         Ersteinrichtung Mac bzw. Raspberry Pi
 
 | Anfrage | Wirkung |
 |---|---|
-| `POST /api/start?art=…` | Fahrt starten: `weihnachtsfahrt`, `kurz`, `dialoge`, `hintergrund`, `still`, `einfach`. `?in=30` = in 30 s |
+| `POST /api/start?art=…` | Fahrt starten: `weihnachtsfahrt`, `kurz`, `kurzcs3`, `dialoge`, `hintergrund`, `still`, `einfach`. `?in=30` = in 30 s |
 | `POST /api/halt` | sofort anhalten, danach `allesAus()` |
 | `POST /api/steuerung/los`, `/stufe {stufe}`, `/ton {an}`, `/ende` | Selbst fahren |
 | `POST /api/knopf/<id>` | Glocke, Pfiff (abgelehnt, solange beim Selbstfahren die Geräusche aus sind) |
@@ -67,17 +67,20 @@ Mitte geholt). Während einer Fahrt ist das Karussell weg; es gibt nur „Anhalt
 | Schild | `art` | Was |
 |---|---|---|
 | Weihnachtsfahrt | `weihnachtsfahrt` | Musik und Stimmen vom Handy, Lokgeräusche, ca. 4 Min. |
-| Kurze Runde | `kurz` | eigenes kurzes Lied – vom Handy (`public/musik/kurz/`) oder aus der CS3 (`cs3.musikEreignisKurz`), ca. 1½ Min. |
+| Kurze Runde | `kurz` | eigenes kurzes Lied vom Handy (`public/musik/kurz/`), ca. 1½ Min. |
+| Kurze Runde | `kurzcs3` | dieselbe Runde, Lied aus der CS3 (`cs3.musikEreignisKurz`); Schild nur, wenn eingerichtet |
 | Weihnachtsfahrt | `dialoge` | Stimmen vom Handy, Lied aus der CS3 (`cs3.musikEreignis`), ca. 4 Min. |
 | Hintergrund | `hintergrund` | Stufe 1, alle Lichter, kein Ton, 4 h (einstellbar) |
 | Selbst fahren | – | Anheizen, 6 Tempostufen, Glocke/Pfiff, „Geräusche aus/an“, „Fahrt beenden“ |
 
-Die Unterzeilen der Schilder richten sich nach `cs3Musik` (`data-handy` / `data-cs3` in `index.html`).
+Schilder zwischen `<!-- nur-mit-cs3:ART -->` und `<!-- /nur-mit-cs3 -->` in `index.html` liefert
+der Server nur aus, wenn für ART ein CS3-Ereignis eingerichtet ist. Die Punkte unter dem Karussell
+erzeugt `app.js` passend zur Zahl der Schilder.
 
 ### Musik aus der Central Station
 
 `Ablauf.cs3Musik(an, art)`: beim Start das Ereignis des Programms starten
-(`dialoge` → `musikEreignis`, `kurz` → `musikEreignisKurz`) und die Nummer merken; beim
+(`dialoge` → `musikEreignis`, `kurzcs3` → `musikEreignisKurz`) und die Nummer merken; beim
 Anhalten und am Fahrtende genau dieses Ereignis anhalten. Technik: socket.io-Nachricht
 `automatic_data` mit `{"fs":{"id":"1","state":"start"}}` bzw. `"pause"` – so wie die
 CS3-WebApp (v2.6.1). Test im Terminal: `node tools/cs3-ereignis.js [start|stopp|abbrechen] 1`.

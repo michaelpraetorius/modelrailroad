@@ -96,7 +96,7 @@ function startAbsagen() {
 }
 
 // ---- HTTP ---------------------------------------------------------------------
-const STAND = 'Weihnachtsfahrt 36 · 14.12.';
+const STAND = 'Weihnachtsfahrt 37 · 14.12.';
 
 const TYPEN = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -208,6 +208,16 @@ function speicher(req, res, buf, kopf) {
 function datei(req, res, pfad) {
   let rel = decodeURIComponent(pfad);
   if (rel === '/' || rel === '') rel = '/index.html';
+  // Hauptseite: Schilder mit CS3-Musik nur zeigen, wenn dafür ein Ereignis eingerichtet ist
+  if (rel === '/index.html') {
+    try {
+      let html = fs.readFileSync(path.join(OEFFENTLICH, 'index.html'), 'utf8');
+      html = html.replace(/<!-- nur-mit-cs3:(\w+) -->[\s\S]*?<!-- \/nur-mit-cs3 -->\s*/g,
+        (block, art) => (ablauf.musikEreignisFuer(art) ? block : ''));
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
+      return res.end(req.method === 'HEAD' ? undefined : html);
+    } catch (e) { console.log('[index]', e.message); }
+  }
   if (rel === '/einrichtung') rel = '/einrichtung.html';
   if (rel === '/qr') rel = '/qr.html';
   if (rel === '/geschichte') rel = '/geschichte.html';
@@ -348,7 +358,7 @@ const server = http.createServer(async (req, res) => {
       else if (b.was === 'alles_aus') { startAbsagen(); ablauf.anhalten(); ablauf.allesAus(); }
       else if (b.was === 'tempo') ablauf.setzeTempo(Number(b.prozent) * 10);
       else if (b.was === 'cs3musik_an') ablauf.cs3Musik(true, 'dialoge');
-      else if (b.was === 'cs3musik_kurz_an') ablauf.cs3Musik(true, 'kurz');
+      else if (b.was === 'cs3musik_kurz_an') ablauf.cs3Musik(true, 'kurzcs3');
       else if (b.was === 'cs3musik_aus') ablauf.cs3Musik(false);
       else if (b.was === 'richtung') { cs3.richtung(uid, 3); ablauf.tempoJetzt = 0; }
       return json(res, 200, { ok: true });
