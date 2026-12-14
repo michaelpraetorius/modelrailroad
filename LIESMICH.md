@@ -179,14 +179,13 @@ der iOS-Version ab; geht es dort nicht, eine **persönliche Automation** in der 
 Fassung von GitHub und startet neu (nicht während einer Fahrt). Neue Stimmen lädt nur das Skript
 unten nach.
 
-Oder im Terminal:
-
-Neues `christbaum-express.zip` in „Downloads“ speichern, dann im Terminal:
+Oder im Terminal (holt die Fassung von GitHub, lädt fehlende Stimmen nach, startet neu):
 
     bash ~/christbaum-express/aktualisieren.command
 
 Lied, Winterbild, Video, Stimmen und Einstellungen bleiben dabei erhalten –
-das Paket enthält keine davon und überschreibt sie nie.
+sie stehen in `.gitignore` und werden nie überschrieben. Ohne GitHub-Verbindung nimmt das
+Skript wie früher das neueste `christbaum-express*.zip` aus „Downloads“.
 
 ## Umziehen oder sichern
 
