@@ -15,13 +15,13 @@ eine große, einfache Seite:
   - **Weihnachtsfahrt** · „Musik aus der Märklin CS3“ – dieselbe Fahrt mit Stimmen vom Handy;
     das Lied kommt aus dem Lautsprecher der Central Station (ca. 4 Min., siehe unten)
   - **Hintergrund** · „ganz langsam, nur Licht, ohne Ton“ – Stufe 1 (Einstellung „Langsam“),
-    Spitzen-, Führerstands-, Feuerbüchsen- und Triebwerksbeleuchtung an, kein Lokgeräusch, keine
+    Spitzen-, Führerstands- und Triebwerksbeleuchtung an, kein Lokgeräusch (auch kein Feuerknistern), keine
     Musik, keine Stimmen. Fährt 4 Stunden (Einrichtung: „Hintergrund-Modus: Stunden“), dann hält
     der Zug sanft an; „Anhalten“ jederzeit. Per Kurzbefehl: `…/api/start?art=hintergrund`.
   - **Selbst fahren** – Losfahren mit Anheiz-Programm, sechs Tempostufen,
     „Fahrt beenden“ macht alles aus. Ohne Musik. Der Knopf **„Geräusche aus“** lässt alle
-    Lokgeräusche verstummen (Licht und Rauch bleiben an, Glocke und Pfiff verschwinden);
-    **„Geräusche an“** schaltet das Betriebsgeräusch wieder ein – die Lok spielt dann selbst,
+    Lokgeräusche verstummen, auch das Knistern der Feuerbüchse (Licht und Rauch bleiben an, Glocke
+    und Pfiff verschwinden); **„Geräusche an“** schaltet Betriebsgeräusch und Feuer wieder ein – die Lok spielt dann selbst,
     was zur Fahrt passt.
 
   Der Ablauf läuft auf dem Mac (kein CS3-Ereignis). Während der Fahrt steht statt des

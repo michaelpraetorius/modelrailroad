@@ -1,4 +1,4 @@
-# Christbaum-Express – Übergabe für die Weiterentwicklung (Stand: Version 37)
+# Christbaum-Express – Übergabe für die Weiterentwicklung (Stand: Version 38)
 
 Diese Datei ist für alle, die am Projekt weiterarbeiten – Menschen wie KI-Assistenten.
 Lies sie ganz, dann `LIESMICH.md` (Bedienung und Einrichtung).
@@ -70,7 +70,7 @@ Mitte geholt). Während einer Fahrt ist das Karussell weg; es gibt nur „Anhalt
 | Kurze Runde | `kurz` | eigenes kurzes Lied vom Handy (`public/musik/kurz/`), ca. 1½ Min. |
 | Kurze Runde | `kurzcs3` | dieselbe Runde, Lied aus der CS3 (`cs3.musikEreignisKurz`); Schild nur, wenn eingerichtet |
 | Weihnachtsfahrt | `dialoge` | Stimmen vom Handy, Lied aus der CS3 (`cs3.musikEreignis`), ca. 4 Min. |
-| Hintergrund | `hintergrund` | Stufe 1, alle Lichter, kein Ton, 4 h (einstellbar) |
+| Hintergrund | `hintergrund` | Stufe 1, Licht/Führerstand/Triebwerk, kein Ton, 4 h (einstellbar) |
 | Selbst fahren | – | Anheizen, 6 Tempostufen, Glocke/Pfiff, „Geräusche aus/an“, „Fahrt beenden“ |
 
 Schilder zwischen `<!-- nur-mit-cs3:ART -->` und `<!-- /nur-mit-cs3 -->` in `index.html` liefert
@@ -102,6 +102,8 @@ Ereignis bearbeiten → „Sound“ → USB → wav → Datei auf „CS3“ zieh
   Beide Durchgänge brechen ab, sobald wieder eine Fahrt läuft – **auch beim Selbstfahren**
   (`this.laeuft || this.manuell.aktiv`), sonst geht das Licht der neuen Fahrt aus.
 - Nie eine Gleisbox und eine Central Station gleichzeitig an derselben Anlage betreiben.
+- Die Feuerbüchse (F6) ist bei der BR 75 nicht nur Licht, sie **knistert hörbar**. Sie gehört
+  deshalb zu den Geräuschen (`GERAEUSCHE` in `lib/ablauf.js`) und bleibt im Hintergrund-Modus aus.
 
 **Arbeitsweise**
 - Neue Version: `STAND` in `server.js` hochzählen – das Handy zeigt ihn an und lädt neu.
