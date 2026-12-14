@@ -8,7 +8,8 @@ eine große, einfache Seite:
   nie aus Versehen. Nach dem Neuladen steht immer die Weihnachtsfahrt in der Mitte.
   - **Weihnachtsfahrt** · „Musik und Stimmen von deinem Gerät“ (ca. 4 Min.)
   - **Kurze Runde** · „mit Musik von deinem Gerät“ – eigenes kurzes Lied aus
-    `public/musik/kurz/` (ca. 1½ Min.).
+    `public/musik/kurz/` (ca. 1½ Min.). Eine ruhige Fahrt: Tempo im Hauptteil 22 %
+    (Einrichtung: „Kurze Runde: Tempo“).
   - **Kurze Runde** · „Musik aus der Märklin CS3“ – dieselbe Runde, das Lied kommt aus der
     Central Station. Dieses Schild erscheint nur, wenn in der Einrichtung ein CS3-Ereignis für
     die Kurze Runde eingetragen ist (danach die Seite auf dem Handy einmal neu laden).

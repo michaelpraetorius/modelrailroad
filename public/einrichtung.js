@@ -11,7 +11,7 @@
     kohle: 'Kohle schaufeln', luftpumpe: 'Luftpumpe', schuettelrost: 'Schüttelrost',
   };
 
-  const ZAHLEN = ['langsam', 'gemuetlich', 'rundeSek', 'gemuetlichSek', 'hintergrundStunden'];
+  const ZAHLEN = ['langsam', 'gemuetlich', 'rundeSek', 'gemuetlichSek', 'hintergrundStunden', 'kurzTempo'];
   const HAKEN = ['anheizen', 'betriebsende'];
 
   function status(text, art) {
