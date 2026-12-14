@@ -96,7 +96,7 @@ function startAbsagen() {
 }
 
 // ---- HTTP ---------------------------------------------------------------------
-const STAND = 'Weihnachtsfahrt 35 · 14.12.';
+const STAND = 'Weihnachtsfahrt 36 · 14.12.';
 
 const TYPEN = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -300,6 +300,10 @@ const server = http.createServer(async (req, res) => {
       const d = await koerper(req);
       return json(res, 200, await ablauf.stufe(d.stufe));
     }
+    if (req.method === 'POST' && p === '/api/steuerung/ton') {
+      const d = await koerper(req);
+      return json(res, 200, ablauf.geraeusche(d.an));
+    }
     if (req.method === 'POST' && p === '/api/steuerung/ende') {
       return json(res, 200, { ok: await ablauf.beenden() });
     }
@@ -343,7 +347,8 @@ const server = http.createServer(async (req, res) => {
       else if (b.was === 'strom_aus') { ablauf.anhalten(); cs3.stop(); }
       else if (b.was === 'alles_aus') { startAbsagen(); ablauf.anhalten(); ablauf.allesAus(); }
       else if (b.was === 'tempo') ablauf.setzeTempo(Number(b.prozent) * 10);
-      else if (b.was === 'cs3musik_an') ablauf.cs3Musik(true);
+      else if (b.was === 'cs3musik_an') ablauf.cs3Musik(true, 'dialoge');
+      else if (b.was === 'cs3musik_kurz_an') ablauf.cs3Musik(true, 'kurz');
       else if (b.was === 'cs3musik_aus') ablauf.cs3Musik(false);
       else if (b.was === 'richtung') { cs3.richtung(uid, 3); ablauf.tempoJetzt = 0; }
       return json(res, 200, { ok: true });

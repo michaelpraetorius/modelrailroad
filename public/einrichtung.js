@@ -51,6 +51,7 @@
   function fuellen() {
     $('host').value = einst.cs3.host;
     $('musikEreignis').value = einst.cs3.musikEreignis ?? '';
+    $('musikEreignisKurz').value = einst.cs3.musikEreignisKurz ?? '';
     $('lokname').value = einst.lok.name || '';
     $('tipp').value = einst.tippDauer;
     const f = einst.fahrt;
@@ -67,6 +68,7 @@
     const e = structuredClone(einst);
     e.cs3.host = $('host').value.trim() || e.cs3.host;
     e.cs3.musikEreignis = $('musikEreignis').value.trim();
+    e.cs3.musikEreignisKurz = $('musikEreignisKurz').value.trim();
     e.lok.name = $('lokname').value.trim();
     e.tippDauer = Number($('tipp').value) || 1.5;
     for (const i of document.querySelectorAll('#funktionen input')) {

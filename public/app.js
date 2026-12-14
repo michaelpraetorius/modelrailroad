@@ -87,7 +87,18 @@
     }
   }
 
-  const leerManuell = { aktiv: false, stufe: 0, phase: '', stufen: 6 };
+  const leerManuell = { aktiv: false, stufe: 0, phase: '', stufen: 6, ton: true };
+  // Unterzeilen der Schilder: je nachdem, ob das Lied aus der Central Station kommt
+  let cs3Gezeigt = null;
+  function aufschriften(liste) {
+    const schluessel = (liste || []).join(',');
+    if (schluessel === cs3Gezeigt) return;
+    cs3Gezeigt = schluessel;
+    document.querySelectorAll('.karte').forEach((karte) => {
+      const cs3 = (liste || []).includes(karte.dataset.art);
+      karte.querySelectorAll('[data-cs3]').forEach((el) => { el.textContent = cs3 ? el.dataset.cs3 : el.dataset.handy; });
+    });
+  }
   function zeigen() {
     if (!zustand) return;
     const z = zustand;
@@ -125,6 +136,13 @@
     [...st.children].forEach((el, i) => el.classList.toggle('an', i < m.stufe));
     $('langsamer').disabled = m.stufe <= 1;
     $('schneller').disabled = m.stufe >= m.stufen;
+    // Geräusche aus/an – nur beim Selbstfahren. Sind sie aus, verschwinden auch Glocke und Pfiff.
+    const leise = selbst && m.ton === false;
+    $('geraeusche').hidden = !selbst;
+    $('geraeusche').textContent = leise ? 'Geräusche an' : 'Geräusche aus';
+    $('geraeusche').classList.toggle('aus', leise);
+    $('knoepfe').hidden = leise;
+    aufschriften(z.cs3Musik);
 
     knoepfeBauen(z.knoepfe || []);
     for (const k of z.knoepfe || []) {
@@ -247,9 +265,10 @@
       return;
     }
     // Musik sofort im Tipp starten – Telefone erlauben Ton nur direkt nach einer Berührung
-    // Stille Runde und Hintergrund: gar kein Ton auf dem Handy
+    // Stille Runde und Hintergrund: gar kein Ton auf dem Handy.
+    // Kein Lied vom Handy bei „dialoge“ und wenn das Lied dieses Programms aus der CS3 kommt.
     const ton = art !== 'still' && art !== 'hintergrund';
-    const musik = ton && art !== 'dialoge';
+    const musik = ton && art !== 'dialoge' && !((zustand && zustand.cs3Musik) || []).includes(art);
     if (musik) Musik.starten(0, art);
     if (ton) Winter.starten();
     zustand = { ...zustand, laeuft: true, art, ton, musik, text: 'Los geht’s!', fortschritt: 0, rest: 0 };
@@ -290,6 +309,15 @@
     zeigen();
     senden('/api/steuerung/stufe', { stufe: neu }).catch(() => {});
   }
+  $('geraeusche').addEventListener('click', () => {
+    const m = zustand && zustand.manuell;
+    if (!m || !m.aktiv) return;
+    vibrieren(30);
+    const an = m.ton === false;
+    zustand = { ...zustand, manuell: { ...m, ton: an } }; // sofort umschalten
+    zeigen();
+    senden('/api/steuerung/ton', { an }).catch(() => {});
+  });
   $('langsamer').addEventListener('click', () => stufeAendern(-1));
   $('schneller').addEventListener('click', () => stufeAendern(1));
 

@@ -1,0 +1,4 @@
+# Vorlage für tools/stimmen-links.txt (diese Datei kopieren und umbenennen).
+# Je Zeile: Name der Stimme (ohne .mp3) und Download-Link. Zeilen mit # werden übersprungen.
+# Die echte Liste gehört nicht ins öffentliche Projekt – sie steht in .gitignore.
+dialog-1-1 https://example.com/dialog-1-1.mp3

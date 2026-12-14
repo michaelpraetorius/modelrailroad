@@ -92,6 +92,7 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 
 /* ---------- Glocke und Pfiff: zwei Holzscheiben (holz.css) ---------- */
 .knoepfe { display: flex; justify-content: center; gap: 30px; padding-top: 4px; }
+.knoepfe[hidden] { display: none; }
 .knopf { width: 80px; height: 80px; }
 .knopf .txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .knopf .sym { font-size: 30px; line-height: 1; } /* nur für Knöpfe ohne eigenes Zeichen */
@@ -150,6 +151,9 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 .tempo { display: flex; align-items: center; gap: 14px; margin-top: 14px; }
 .tempo button { flex: 1; min-height: 64px; font-size: 22px; }
 .tempo button:disabled { opacity: .4; }
+.geraeusche { width: 100%; min-height: 52px; font-size: 19px; }
+.geraeusche[hidden] { display: none; }
+.geraeusche.aus { opacity: .85; font-style: italic; }
 
 @media (prefers-reduced-motion: reduce) { .flocke { display: none; } }
 @media (max-width: 360px) { .start { font-size: 27px; min-height: 92px; } .fahrt p { font-size: 21px; } }

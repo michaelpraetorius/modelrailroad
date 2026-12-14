@@ -46,9 +46,12 @@
     <input id="host" inputmode="decimal" placeholder="192.168.5.124">
     <label for="musikEreignis">Ereignis für die Weihnachtsfahrt mit Musik aus der CS3 (Nummer in der CS3, leer = aus)</label>
     <input id="musikEreignis" inputmode="numeric" placeholder="1">
+    <label for="musikEreignisKurz">Ereignis für die Kurze Runde (Nummer in der CS3, leer = Lied vom Handy)</label>
+    <input id="musikEreignisKurz" inputmode="numeric" placeholder="leer = Handy">
     <p class="klein">Das Ereignis „Sound Weihnachten“ hat die Nummer 1. Probe mit Ton – erst speichern:</p>
-    <div class="zeile">
-      <button type="button" data-test="cs3musik_an">Lied an</button>
+    <div class="zeile" style="flex-wrap:wrap">
+      <button type="button" data-test="cs3musik_an">Lied Weihnachtsfahrt an</button>
+      <button type="button" data-test="cs3musik_kurz_an">Lied Kurze Runde an</button>
       <button type="button" data-test="cs3musik_aus">Lied aus</button>
     </div>
   </section>

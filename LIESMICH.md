@@ -8,7 +8,8 @@ eine große, einfache Seite:
   nie aus Versehen. Nach dem Neuladen steht immer die Weihnachtsfahrt in der Mitte.
   - **Weihnachtsfahrt** · „Musik und Stimmen von deinem Gerät“ (ca. 4 Min.)
   - **Kurze Runde** · „mit Musik von deinem Gerät“ – eigenes kurzes Lied aus
-    `public/musik/kurz/` (ca. 1½ Min.)
+    `public/musik/kurz/` (ca. 1½ Min.). Ist in der Einrichtung ein CS3-Ereignis für die Kurze
+    Runde eingetragen, kommt das Lied stattdessen aus der Central Station („Musik aus der Märklin CS3“).
   - **Weihnachtsfahrt** · „Musik aus der Märklin CS3“ – dieselbe Fahrt mit Stimmen vom Handy;
     das Lied kommt aus dem Lautsprecher der Central Station (ca. 4 Min., siehe unten)
   - **Hintergrund** · „ganz langsam, nur Licht, ohne Ton“ – Stufe 1 (Einstellung „Langsam“),
@@ -16,7 +17,10 @@ eine große, einfache Seite:
     Musik, keine Stimmen. Fährt 4 Stunden (Einrichtung: „Hintergrund-Modus: Stunden“), dann hält
     der Zug sanft an; „Anhalten“ jederzeit. Per Kurzbefehl: `…/api/start?art=hintergrund`.
   - **Selbst fahren** – Losfahren mit Anheiz-Programm, sechs Tempostufen,
-    „Fahrt beenden“ macht alles aus. Ohne Musik.
+    „Fahrt beenden“ macht alles aus. Ohne Musik. Der Knopf **„Geräusche aus“** lässt alle
+    Lokgeräusche verstummen (Licht und Rauch bleiben an, Glocke und Pfiff verschwinden);
+    **„Geräusche an“** schaltet das Betriebsgeräusch wieder ein – die Lok spielt dann selbst,
+    was zur Fahrt passt.
 
   Der Ablauf läuft auf dem Mac (kein CS3-Ereignis). Während der Fahrt steht statt des
   Karussells **„Anhalten“** (bzw. **„Fahrt beenden“**) da.
@@ -61,7 +65,7 @@ die Seite muss nur neu geladen werden.
 Mitgeliefert ist `public/klang/jingle-bells.wav`: „Jingle Bells“ (1857, gemeinfrei) als
 Glockenspiel mit Schlittenglöckchen, selbst erzeugt mit `tools/musik-erzeugen.js`.
 
-## Weihnachtsfahrt mit Musik aus der Märklin CS3
+## Musik aus der Märklin CS3 (Weihnachtsfahrt und Kurze Runde)
 
 Beim zweiten Schild **„Weihnachtsfahrt · Musik aus der Märklin CS3“** startet der Server auf der CS3 das Ereignis
 **„Sound Weihnachten“** (spielt `christbaum.wav`). Beim Anhalten und am Ende der Fahrt wird es
@@ -71,6 +75,10 @@ wieder angehalten. Die Handys spielen dabei nur Stimmen und Wind.
   (Vorgabe `1`, leer = aus). Dort gibt es auch „Lied an“ / „Lied aus“ zum Ausprobieren.
 - Technik: wie die CS3-WebApp per socket.io (`automatic_data`, `state: start` bzw. `pause`),
   nachgebaut ohne npm in `lib/cs3ereignis.js`.
+- **Kurze Runde aus der CS3:** auf der CS3 ein zweites Ereignis anlegen (Handbetrieb, spielt
+  das kurze Lied als WAV), seine Nummer in der Einrichtung bei „Ereignis für die Kurze Runde“
+  eintragen. Leer = das Handy spielt das Lied aus `public/musik/kurz/`. Nummer herausfinden:
+  `node tools/cs3-ereignis.js` listet alle Ereignisse mit Nummer.
 - Im Terminal testen:
   `node tools/cs3-ereignis.js` (nur nachsehen), `… start 1`, `… stopp 1`, `… abbrechen 1`.
 - Neues Lied für die CS3: WAV, 44,1 kHz, Stereo, auf dem USB-Stick unter `cs3/wav/`:

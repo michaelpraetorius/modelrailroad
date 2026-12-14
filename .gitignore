@@ -15,3 +15,6 @@ public/klaenge/*
 *.zip
 _test.js
 .DS_Store
+
+# Download-Links der Stimmen (nicht öffentlich)
+tools/stimmen-links.txt

@@ -88,6 +88,11 @@
     [...st.children].forEach((el, i) => el.classList.toggle('an', i < m.stufe));
     $('langsamer').disabled = m.stufe <= 1;
     $('schneller').disabled = m.stufe >= m.stufen;
+    const leise = aktiv && m.ton === false;
+    $('geraeusche').hidden = !aktiv;
+    $('geraeusche').textContent = leise ? 'Geräusche an' : 'Geräusche aus';
+    $('geraeusche').classList.toggle('aus', leise);
+    $('knoepfe').hidden = leise;
 
     let text = m.phase;
     if (!text && faehrt) text = `Tempo ${m.stufe} von ${m.stufen}`;
@@ -123,6 +128,15 @@
     zeigen();
     senden('/api/steuerung/stufe', { stufe: neu }).catch(() => {});
   };
+  $('geraeusche').addEventListener('click', () => {
+    const m = zustand && zustand.manuell;
+    if (!m || !m.aktiv) return;
+    vibrieren(30);
+    const an = m.ton === false;
+    zustand.manuell = { ...m, ton: an }; // sofort umschalten
+    zeigen();
+    senden('/api/steuerung/ton', { an }).catch(() => {});
+  });
   $('langsamer').addEventListener('click', () => stufeAendern(-1));
   $('schneller').addEventListener('click', () => stufeAendern(1));
 

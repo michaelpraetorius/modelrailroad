@@ -1,34 +1,113 @@
-# Übergabe an den nächsten Chat (Stand: Version 30 · 13.12.)
+# Christbaum-Express – Übergabe für die Weiterentwicklung (Stand: Version 36)
 
-**Lies zuerst LIESMICH.md.** Kurzfassung:
+Diese Datei ist für alle, die am Projekt weiterarbeiten – Menschen wie KI-Assistenten.
+Lies sie ganz, dann `LIESMICH.md` (Bedienung und Einrichtung).
 
-- Node-Server ohne Abhängigkeiten (`server.js`), läuft auf dem Mac Mini 192.168.5.117:8080
-  als LaunchAgent. Protokoll: `protokoll/server.log`. Muss Raspberry-Pi-tauglich bleiben.
-- Märklin CS3 auf 192.168.5.124, CAN über TCP 15731 (`lib/cs3.js`). Lok BR 75 1102,
-  Funktionen F0–F15 (siehe `lib/einstellungen.js`).
-- Nutzerin ist u. a. Oma (93): alles groß, einfach, nichts darf aus Versehen starten.
-- Musik spielen die Handys (`public/musik.js`). iOS-Lehren stehen als Kommentare dort:
-  Ton nur im Tipp entsperren, nicht zweimal starten, nicht vorher auf 0 spulen.
-- Hauptseite: Karussell A Weihnachtsfahrt / B Kurze Runde / C Ohne Musik (`art=dialoge`)
-  / D Selbst fahren (`/api/steuerung/*`). Steuerung zusätzlich unter `/steuerung`.
-- Neue Version = `STAND` in server.js hochzählen, zip bauen, auf dem Mac
-  `aktualisieren.command` ausführen.
+## 1. Was das Projekt ist
 
-## Offen: Musik aus der CS3 („zweite Version“)
+Eine Webapp, mit der man per QR-Code vom Handy aus eine Märklin-Modellbahn fahren lässt –
+gedacht für den Christbaum und für Menschen ohne Technik-Erfahrung: alles groß, einfach,
+nichts darf aus Versehen starten.
 
-Idee: Die App schaltet bei Abfahrt eine freie Lokfunktion (F28) der BR 75 ein. In der CS3
-(erweiterter Ereignis-Modus) startet ein Ereignis mit Auslöser „BR 75 F28 Ein“ und spielt
-den Sound `christbaum.wav`. Dann spielen die Handys kein Lied, nur Stimmen und Wind.
+| Was | Wo |
+|---|---|
+| Server (Node.js, **ohne Abhängigkeiten**, kein npm) | `server.js`, läuft auf einem Mac (LaunchAgent) oder Raspberry Pi (systemd) |
+| Protokoll | `protokoll/server.log` |
+| Zentrale | Märklin Central Station 2/3: CAN über TCP Port 15731 (`lib/cs3.js`), Ereignisse über die CS3-WebApp (`lib/cs3ereignis.js`) |
+| Eigene Einstellungen | `einstellungen.json` (nicht im Repo) |
+| Eigenes Bild, eigene Lieder, Stimmen | `public/bild/`, `public/musik/`, `public/musik/kurz/`, `public/klaenge/` (nicht im Repo) |
+| Download-Links der Stimmen | `tools/stimmen-links.txt` (nicht im Repo, Vorlage: `stimmen-links.beispiel.txt`) |
 
-- WAV muss 44,1 kHz Stereo sein, auf USB-Stick unter `cs3/wav/`.
-  Am Mac: `afconvert -f WAVE -d LEI16@44100 -c 2 lied.mp3 christbaum.wav`
-- Import: Ereignis bearbeiten → „Sound“ → USB → wav → Datei auf „CS3“ ziehen.
-- Noch NICHT geklärt (erst an der echten CS3 testen, bevor Code geändert wird):
-  1. Startet das Ereignis auch, wenn F28 per CAN von der App kommt?
-  2. Lässt sich das Lied beim Anhalten stoppen (Ereignis „F28 Aus“ → „Ereignisse Halt“?)
-  3. Notfalls statt F28 einen freien Magnetartikel (z. B. Adresse 300) als Auslöser nehmen.
-- Code-Ansatz: neue Einstellung `funktionen.musik` (Nummer). Beim Start einschalten,
-  beim Ende/Anhalten aus; wenn gesetzt, `zustand().musik = false`, damit die Handys kein
-  Lied spielen. `allesAus()` schaltet F0–F31 ohnehin aus.
+Muss **Raspberry-Pi-tauglich** bleiben: kein npm, keine nativen Pakete.
 
-Der Nutzer wünscht: erst testen, dann bauen. Nichts am Code ändern ohne sein OK.
+Die Vorgaben in `lib/einstellungen.js` passen zu einer Dampflok mit Funktionen F0–F15
+(Licht, Rauch, Geräusch, Pfeife, Glocke, Pfiff, Dampf …). F16–F31 sind frei.
+
+## 2. Aufbau der Dateien
+
+```
+server.js              HTTP, SSE (/api/ereignisse), Ton leiser ausliefern, Range-Anfragen, Update
+lib/cs3.js             CAN über TCP: go/stop, tempo, funktion, richtung, Lokliste
+lib/cs3ereignis.js     CS3-Ereignisse starten/anhalten wie die WebApp (socket.io, nachgebaut)
+lib/ablauf.js          Fahrt abspielen, anhalten, allesAus, Selbst fahren, Geräusche aus/an, CS3-Musik
+lib/weihnachtsfahrt.js Drehbücher: weihnachtsfahrt, kurzeRunde, stilleRunde, hintergrund
+lib/einstellungen.js   Vorgaben + einstellungen.json
+lib/leiser.js          MP3 leiser machen über global_gain
+lib/update.js          neue Version von GitHub holen (Knopf in der Einrichtung)
+public/index.html      Hauptseite mit Karussell (app.js, musik.js, kulisse.js)
+public/steuerung.*     eigene Seite /steuerung (Selbst fahren)
+public/einrichtung.*   Einrichtung /einrichtung (erreichbar über das Zahnrad)
+tools/                 Schein-CS3, CS3-Ereignis-Test, Stimmen holen, Musik erzeugen
+aktualisieren.command  git pull (bzw. zip), Stimmen nachladen, Server neu starten
+installieren*.         Ersteinrichtung Mac bzw. Raspberry Pi
+```
+
+### Wichtige Schnittstellen
+
+| Anfrage | Wirkung |
+|---|---|
+| `POST /api/start?art=…` | Fahrt starten: `weihnachtsfahrt`, `kurz`, `dialoge`, `hintergrund`, `still`, `einfach`. `?in=30` = in 30 s |
+| `POST /api/halt` | sofort anhalten, danach `allesAus()` |
+| `POST /api/steuerung/los`, `/stufe {stufe}`, `/ton {an}`, `/ende` | Selbst fahren |
+| `POST /api/knopf/<id>` | Glocke, Pfiff (abgelehnt, solange beim Selbstfahren die Geräusche aus sind) |
+| `GET /api/zustand`, `GET /api/ereignisse` (SSE) | Zustand für alle Handys |
+| `GET/POST /api/update` | nach neuer Version suchen / holen und neu starten |
+
+`zustand()` liefert u. a. `laeuft, text, fortschritt, rest, ton, musik, art, cs3Musik, manuell{aktiv,stufe,phase,stufen,ton}`.
+- `ton === false` → Handys spielen gar nichts (Hintergrund, stille Runde)
+- `musik === false` → Handys spielen kein Lied, aber Stimmen und Wind
+- `cs3Musik` → Liste der Programme, deren Lied aus einem CS3-Ereignis kommt
+
+## 3. Die Hauptseite
+
+Karussell: wischen, auf das **mittlere** Schild tippen (ein Schild am Rand wird nur in die
+Mitte geholt). Während einer Fahrt ist das Karussell weg; es gibt nur „Anhalten“ bzw.
+„Fahrt beenden“.
+
+| Schild | `art` | Was |
+|---|---|---|
+| Weihnachtsfahrt | `weihnachtsfahrt` | Musik und Stimmen vom Handy, Lokgeräusche, ca. 4 Min. |
+| Kurze Runde | `kurz` | eigenes kurzes Lied – vom Handy (`public/musik/kurz/`) oder aus der CS3 (`cs3.musikEreignisKurz`), ca. 1½ Min. |
+| Weihnachtsfahrt | `dialoge` | Stimmen vom Handy, Lied aus der CS3 (`cs3.musikEreignis`), ca. 4 Min. |
+| Hintergrund | `hintergrund` | Stufe 1, alle Lichter, kein Ton, 4 h (einstellbar) |
+| Selbst fahren | – | Anheizen, 6 Tempostufen, Glocke/Pfiff, „Geräusche aus/an“, „Fahrt beenden“ |
+
+Die Unterzeilen der Schilder richten sich nach `cs3Musik` (`data-handy` / `data-cs3` in `index.html`).
+
+### Musik aus der Central Station
+
+`Ablauf.cs3Musik(an, art)`: beim Start das Ereignis des Programms starten
+(`dialoge` → `musikEreignis`, `kurz` → `musikEreignisKurz`) und die Nummer merken; beim
+Anhalten und am Fahrtende genau dieses Ereignis anhalten. Technik: socket.io-Nachricht
+`automatic_data` mit `{"fs":{"id":"1","state":"start"}}` bzw. `"pause"` – so wie die
+CS3-WebApp (v2.6.1). Test im Terminal: `node tools/cs3-ereignis.js [start|stopp|abbrechen] 1`.
+
+Sounds für die CS3: WAV, 44,1 kHz, Stereo, USB-Stick unter `cs3/wav/`. Am Mac:
+`afconvert -f WAVE -d LEI16@44100 -c 2 lied.mp3 lied.wav`. Import nur am Gerät:
+Ereignis bearbeiten → „Sound“ → USB → wav → Datei auf „CS3“ ziehen.
+
+## 4. Gelernt – bitte nicht wieder kaputt machen
+
+**iPhone und Ton**
+- Ton nur **im Tipp** entsperren. `audio.muted = false` außerhalb eines Tipps → iOS pausiert.
+- Musik **nicht zweimal** in einem Tipp starten; **nicht** vor `play()` auf `currentTime = 0` spulen.
+- Kein Web Audio – Lautstärke macht der **Server** (`lib/leiser.js`, PCM-Skalierung bei WAV).
+- Glocke/Pfiff dürfen Musik und Stimmen **nicht** neu starten (`weiter()` statt `starten()`).
+
+**Bahn**
+- „Anhalten“ schaltet **alle** Funktionen F0–F31 aus, zweimal (zweiter Durchgang nach ~2 s).
+  Beide Durchgänge brechen ab, sobald wieder eine Fahrt läuft – **auch beim Selbstfahren**
+  (`this.laeuft || this.manuell.aktiv`), sonst geht das Licht der neuen Fahrt aus.
+- Nie eine Gleisbox und eine Central Station gleichzeitig an derselben Anlage betreiben.
+
+**Arbeitsweise**
+- Neue Version: `STAND` in `server.js` hochzählen – das Handy zeigt ihn an und lädt neu.
+- Testen ohne Bahn: `tools/schein-cs3.js` (nachgebaute CS3).
+- Erst ohne Bahn testen, dann an der echten Anlage; Ton-Tests an der Anlage nur nach Absprache.
+- Repo ist öffentlich: keine Zugangsdaten, Links mit Signatur oder persönliche Daten einchecken.
+
+## 5. Ideen für später
+
+- Eigene Box statt Central Station: Raspberry Pi + CAN-Platine an der Märklin-Gleisbox 60116
+  (zweite Mobile-Station-Buchse, 10-polig Mini-DIN), z. B. mit can2lan als CS2-Gateway.
+- Lokfunktionen automatisch aus der Funktionsliste der Zentrale zuordnen (für andere Loks).
