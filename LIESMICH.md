@@ -75,7 +75,8 @@ wieder angehalten. Die Handys spielen dabei nur Stimmen und Wind.
 
 - Nummer des Ereignisses: Einrichtung → Central Station → „Ereignis für die Weihnachtsfahrt mit Musik aus der CS3“
   (Vorgabe `1`, leer = aus). Dort gibt es auch „Lied an“ / „Lied aus“ zum Ausprobieren.
-- Technik: wie die CS3-WebApp per socket.io (`automatic_data`, `state: start` bzw. `pause`),
+- Technik: wie die CS3-WebApp per socket.io (`automatic_data`, Start mit `state: start`,
+  Anhalten mit „alle Ereignisse abbrechen“, damit das Lied beim nächsten Mal von vorn beginnt),
   nachgebaut ohne npm in `lib/cs3ereignis.js`.
 - **Kurze Runde aus der CS3:** auf der CS3 ein zweites Ereignis anlegen (Handbetrieb, spielt
   das kurze Lied als WAV), seine Nummer in der Einrichtung bei „Ereignis für die Kurze Runde mit

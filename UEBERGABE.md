@@ -1,4 +1,4 @@
-# Christbaum-Express – Übergabe für die Weiterentwicklung (Stand: Version 38)
+# Christbaum-Express – Übergabe für die Weiterentwicklung (Stand: Version 39)
 
 Diese Datei ist für alle, die am Projekt weiterarbeiten – Menschen wie KI-Assistenten.
 Lies sie ganz, dann `LIESMICH.md` (Bedienung und Einrichtung).
@@ -82,8 +82,10 @@ erzeugt `app.js` passend zur Zahl der Schilder.
 `Ablauf.cs3Musik(an, art)`: beim Start das Ereignis des Programms starten
 (`dialoge` → `musikEreignis`, `kurzcs3` → `musikEreignisKurz`) und die Nummer merken; beim
 Anhalten und am Fahrtende genau dieses Ereignis anhalten. Technik: socket.io-Nachricht
-`automatic_data` mit `{"fs":{"id":"1","state":"start"}}` bzw. `"pause"` – so wie die
-CS3-WebApp (v2.6.1). Test im Terminal: `node tools/cs3-ereignis.js [start|stopp|abbrechen] 1`.
+`automatic_data` mit `{"fs":{"id":"1","state":"start"}}` – so wie die CS3-WebApp (v2.6.1).
+Angehalten wird mit `{"fs":{"cancel":1}}` (alle Ereignisse abbrechen): Das stoppt den Sound und
+setzt das Ereignis auf `idle`, der nächste Start beginnt von vorn. Getestet an der CS3: `"pause"`
+(Stopp-Knopf) lässt es auf `halted` stehen, `{"state":"cancel"}` für ein einzelnes Ereignis wirkt nicht. Test im Terminal: `node tools/cs3-ereignis.js [start|stopp|abbrechen] 1`.
 
 Sounds für die CS3: WAV, 44,1 kHz, Stereo, USB-Stick unter `cs3/wav/`. Am Mac:
 `afconvert -f WAVE -d LEI16@44100 -c 2 lied.mp3 lied.wav`. Import nur am Gerät:
