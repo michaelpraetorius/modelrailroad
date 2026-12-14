@@ -13,6 +13,7 @@ const path = require('path');
 const { CS3, uidAus } = require('./lib/cs3');
 const { Ablauf } = require('./lib/ablauf');
 const E = require('./lib/einstellungen');
+const update = require('./lib/update');
 
 let einst = E.laden();
 const PORT = Number(process.env.PORT) || einst.port || 8080;
@@ -95,7 +96,7 @@ function startAbsagen() {
 }
 
 // ---- HTTP ---------------------------------------------------------------------
-const STAND = 'Weihnachtsfahrt 34 · 13.12.';
+const STAND = 'Weihnachtsfahrt 35 · 14.12.';
 
 const TYPEN = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -316,6 +317,18 @@ const server = http.createServer(async (req, res) => {
       cs3.setzeHost(einst.cs3.host);
       verteilen();
       return json(res, 200, einst);
+    }
+    // ---- Neue Version von GitHub (Knopf in der Einrichtung) ----
+    if (p === '/api/update' && req.method === 'GET') return json(res, 200, { stand: STAND, ...(await update.pruefen()) });
+    if (p === '/api/update' && req.method === 'POST') {
+      if (ablauf.laeuft || ablauf.manuell.aktiv) throw new Error('Gerade fährt der Zug – erst anhalten, dann die neue Version holen.');
+      const r = await update.holen();
+      json(res, 200, r);
+      if (r.geaendert) {
+        console.log('[update] neue Version geholt – Server startet neu');
+        setTimeout(beenden, 800); // launchd bzw. systemd startet den Server sofort wieder
+      }
+      return;
     }
     if (p === '/api/loks') return json(res, 200, { loks: await cs3.loks() });
     if (p === '/api/uid') {

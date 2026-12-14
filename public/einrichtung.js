@@ -135,6 +135,45 @@
     catch (e) { status(e.message, 'fehler'); }
   });
 
+  // ---------- Neue Version von GitHub ----------
+  async function updateSuchen() {
+    const b = $('updatesuchen');
+    b.disabled = true; b.textContent = 'Suche …';
+    $('updateliste').innerHTML = '';
+    try {
+      const r = await api('/api/update');
+      $('standjetzt').textContent = r.stand;
+      if (r.neu > 0) {
+        for (const s of r.liste) { const li = document.createElement('li'); li.textContent = s; $('updateliste').appendChild(li); }
+        $('updateholen').disabled = false;
+        status(`${r.neu} Neuerung${r.neu > 1 ? 'en' : ''} auf GitHub – „Neue Version holen“ spielt sie ein`, 'ok');
+      } else {
+        $('updateholen').disabled = true;
+        status('Alles aktuell – keine neue Version auf GitHub ✓', 'ok');
+      }
+    } catch (e) { status(e.message, 'fehler'); }
+    finally { b.disabled = false; b.textContent = 'Nach neuer Version suchen'; }
+  }
+  async function updateHolen() {
+    const b = $('updateholen');
+    b.disabled = true; b.textContent = 'Hole …';
+    const vorher = $('standjetzt').textContent;
+    try {
+      const r = await api('/api/update', {});
+      if (!r.geaendert) { status('Keine Änderung – schon aktuell ✓', 'ok'); return; }
+      status('Neue Version geholt – der Server startet neu …', 'ok');
+      // warten, bis der neue Server antwortet, dann die Seite neu laden
+      for (let i = 0; i < 40; i++) {
+        await new Promise((ok) => setTimeout(ok, 1500));
+        try { const z = await api('/api/zustand'); if (z.stand && z.stand !== vorher) { location.reload(); return; } } catch {}
+      }
+      location.reload();
+    } catch (e) { status(e.message, 'fehler'); }
+    finally { b.textContent = 'Neue Version holen'; }
+  }
+  $('updatesuchen').addEventListener('click', updateSuchen);
+  $('updateholen').addEventListener('click', updateHolen);
+
   async function pruefen() {
     try {
       const z = await api('/api/zustand');

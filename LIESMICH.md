@@ -174,6 +174,13 @@ der iOS-Version ab; geht es dort nicht, eine **persönliche Automation** in der 
 
 ## Aktualisieren
 
+**Am einfachsten:** Auf der Handyseite oben rechts auf das kleine Zahnrad tippen → Einrichtung →
+„6 · Neue Version“ → „Nach neuer Version suchen“ → „Neue Version holen“. Der Server holt die
+Fassung von GitHub und startet neu (nicht während einer Fahrt). Neue Stimmen lädt nur das Skript
+unten nach.
+
+Oder im Terminal:
+
 Neues `christbaum-express.zip` in „Downloads“ speichern, dann im Terminal:
 
     bash ~/christbaum-express/aktualisieren.command
