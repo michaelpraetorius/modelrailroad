@@ -96,7 +96,7 @@ function startAbsagen() {
 }
 
 // ---- HTTP ---------------------------------------------------------------------
-const STAND = 'Weihnachtsfahrt 40 · 14.12.';
+const STAND = 'Weihnachtsfahrt 41 · 16.12.';
 
 const TYPEN = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -359,6 +359,7 @@ const server = http.createServer(async (req, res) => {
       else if (b.was === 'tempo') ablauf.setzeTempo(Number(b.prozent) * 10);
       else if (b.was === 'cs3musik_an') ablauf.cs3Musik(true, 'dialoge');
       else if (b.was === 'cs3musik_kurz_an') ablauf.cs3Musik(true, 'kurzcs3');
+      else if (b.was === 'cs3musik_hintergrund_an') ablauf.cs3Musik(true, 'hintergrundcs3');
       else if (b.was === 'cs3musik_aus') ablauf.cs3Musik(false);
       else if (b.was === 'richtung') { cs3.richtung(uid, 3); ablauf.tempoJetzt = 0; }
       return json(res, 200, { ok: true });

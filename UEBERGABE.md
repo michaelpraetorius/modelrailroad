@@ -1,4 +1,4 @@
-# Christbaum-Express – Übergabe für die Weiterentwicklung (Stand: Version 39)
+# Christbaum-Express – Übergabe für die Weiterentwicklung (Stand: Version 41)
 
 Diese Datei ist für alle, die am Projekt weiterarbeiten – Menschen wie KI-Assistenten.
 Lies sie ganz, dann `LIESMICH.md` (Bedienung und Einrichtung).
@@ -70,7 +70,8 @@ Mitte geholt). Während einer Fahrt ist das Karussell weg; es gibt nur „Anhalt
 | Kurze Runde | `kurz` | eigenes kurzes Lied vom Handy (`public/musik/kurz/`), ca. 1½ Min. |
 | Kurze Runde | `kurzcs3` | dieselbe Runde, Lied aus der CS3 (`cs3.musikEreignisKurz`); Schild nur, wenn eingerichtet |
 | Weihnachtsfahrt | `dialoge` | Stimmen vom Handy, Lied aus der CS3 (`cs3.musikEreignis`), ca. 4 Min. |
-| Hintergrund | `hintergrund` | Stufe 1, Licht/Führerstand/Triebwerk, kein Ton, 4 h (einstellbar) |
+| Hintergrund | `hintergrund` | 20 % (`fahrt.hintergrundTempo`), Licht/Führerstand/Triebwerk, kein Ton, 4 h (einstellbar) |
+| Hintergrund | `hintergrundcs3` | dieselbe Fahrt, Schnee und Wind aus der CS3 (`cs3.musikEreignisHintergrund`), wiederholt sich |
 | Selbst fahren | – | Anheizen, 6 Tempostufen, Glocke/Pfiff, „Geräusche aus/an“, „Fahrt beenden“ |
 
 Schilder zwischen `<!-- nur-mit-cs3:ART -->` und `<!-- /nur-mit-cs3 -->` in `index.html` liefert
@@ -80,12 +81,15 @@ erzeugt `app.js` passend zur Zahl der Schilder.
 ### Musik aus der Central Station
 
 `Ablauf.cs3Musik(an, art)`: beim Start das Ereignis des Programms starten
-(`dialoge` → `musikEreignis`, `kurzcs3` → `musikEreignisKurz`) und die Nummer merken; beim
+(`dialoge` → `musikEreignis`, `kurzcs3` → `musikEreignisKurz`, `hintergrundcs3` → `musikEreignisHintergrund`) und die Nummer merken; beim
 Anhalten und am Fahrtende genau dieses Ereignis anhalten. Technik: socket.io-Nachricht
 `automatic_data` mit `{"fs":{"id":"1","state":"start"}}` – so wie die CS3-WebApp (v2.6.1).
 Angehalten wird mit `{"fs":{"cancel":1}}` (alle Ereignisse abbrechen): Das stoppt den Sound und
 setzt das Ereignis auf `idle`, der nächste Start beginnt von vorn. Getestet an der CS3: `"pause"`
 (Stopp-Knopf) lässt es auf `halted` stehen, `{"state":"cancel"}` für ein einzelnes Ereignis wirkt nicht. Test im Terminal: `node tools/cs3-ereignis.js [start|stopp|abbrechen] 1`.
+
+Wiederholen (`CS3_WIEDERHOLEN`, z. B. `hintergrundcs3`): alle 10 s `GET /app/api/automatics/state`;
+steht das Ereignis nicht mehr auf `run`, startet die App es neu – bis die Fahrt endet.
 
 Sounds für die CS3: WAV, 44,1 kHz, Stereo, USB-Stick unter `cs3/wav/`. Am Mac:
 `afconvert -f WAVE -d LEI16@44100 -c 2 lied.mp3 lied.wav`. Import nur am Gerät:

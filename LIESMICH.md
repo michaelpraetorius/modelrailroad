@@ -15,10 +15,15 @@ eine große, einfache Seite:
     die Kurze Runde eingetragen ist (danach die Seite auf dem Handy einmal neu laden).
   - **Weihnachtsfahrt** · „Musik aus der Märklin CS3“ – dieselbe Fahrt mit Stimmen vom Handy;
     das Lied kommt aus dem Lautsprecher der Central Station (ca. 4 Min., siehe unten)
-  - **Hintergrund** · „ganz langsam, nur Licht, ohne Ton“ – Stufe 1 (Einstellung „Langsam“),
-    Spitzen-, Führerstands- und Triebwerksbeleuchtung an, kein Lokgeräusch (auch kein Feuerknistern), keine
-    Musik, keine Stimmen. Fährt 4 Stunden (Einrichtung: „Hintergrund-Modus: Stunden“), dann hält
-    der Zug sanft an; „Anhalten“ jederzeit. Per Kurzbefehl: `…/api/start?art=hintergrund`.
+  - **Hintergrund** · „ganz langsam, nur Licht, ohne Ton“ – Tempo 20 % (Einrichtung:
+    „Hintergrund: Tempo“), Spitzen-, Führerstands- und Triebwerksbeleuchtung an, kein Lokgeräusch
+    (auch kein Feuerknistern), keine Musik, keine Stimmen. Fährt 4 Stunden (Einrichtung:
+    „Hintergrund-Modus: Stunden“), dann hält der Zug sanft an; „Anhalten“ jederzeit.
+    Per Kurzbefehl: `…/api/start?art=hintergrund`.
+  - **Hintergrund** · „Schnee und Wind aus der Märklin CS3“ – dieselbe Fahrt, dazu spielt die
+    Central Station leise Schneesturm mit Glöckchen. Ist der Klang zu Ende, startet die App ihn
+    von vorn, bis die Fahrt endet. Schild nur, wenn in der Einrichtung ein Ereignis dafür
+    eingetragen ist (`…/api/start?art=hintergrundcs3`).
   - **Selbst fahren** – Losfahren mit Anheiz-Programm, sechs Tempostufen,
     „Fahrt beenden“ macht alles aus. Ohne Musik. Der Knopf **„Geräusche aus“** lässt alle
     Lokgeräusche verstummen, auch das Knistern der Feuerbüchse (Licht und Rauch bleiben an, Glocke
@@ -84,6 +89,9 @@ wieder angehalten. Die Handys spielen dabei nur Stimmen und Wind.
   Musik aus der CS3“ eintragen. Dann gibt es das Schild „Kurze Runde · Musik aus der Märklin CS3“
   zusätzlich zur Kurzen Runde mit Musik vom Handy. Leer = dieses Schild gibt es nicht. Nummer herausfinden:
   `node tools/cs3-ereignis.js` listet alle Ereignisse mit Nummer.
+- **Schnee und Wind:** Klangdatei `schnee-und-wind.wav` (4:50 Min., aus `public/klaenge/wind.mp3`
+  und `gloeckchen.mp3` gemischt) auf den USB-Stick nach `cs3/wav/`, an der CS3 ein Ereignis
+  „Schnee und Wind“ (Handbetrieb) damit anlegen, Nummer in der Einrichtung eintragen.
 - Im Terminal testen:
   `node tools/cs3-ereignis.js` (nur nachsehen), `… start 1`, `… stopp 1`, `… abbrechen 1`.
 - Neues Lied für die CS3: WAV, 44,1 kHz, Stereo, auf dem USB-Stick unter `cs3/wav/`:

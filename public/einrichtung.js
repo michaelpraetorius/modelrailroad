@@ -11,7 +11,7 @@
     kohle: 'Kohle schaufeln', luftpumpe: 'Luftpumpe', schuettelrost: 'Schüttelrost',
   };
 
-  const ZAHLEN = ['langsam', 'gemuetlich', 'rundeSek', 'gemuetlichSek', 'hintergrundStunden', 'kurzTempo'];
+  const ZAHLEN = ['langsam', 'gemuetlich', 'rundeSek', 'gemuetlichSek', 'hintergrundStunden', 'kurzTempo', 'hintergrundTempo'];
   const HAKEN = ['anheizen', 'betriebsende'];
 
   function status(text, art) {
@@ -52,6 +52,7 @@
     $('host').value = einst.cs3.host;
     $('musikEreignis').value = einst.cs3.musikEreignis ?? '';
     $('musikEreignisKurz').value = einst.cs3.musikEreignisKurz ?? '';
+    $('musikEreignisHintergrund').value = einst.cs3.musikEreignisHintergrund ?? '';
     $('lokname').value = einst.lok.name || '';
     $('tipp').value = einst.tippDauer;
     const f = einst.fahrt;
@@ -69,6 +70,7 @@
     e.cs3.host = $('host').value.trim() || e.cs3.host;
     e.cs3.musikEreignis = $('musikEreignis').value.trim();
     e.cs3.musikEreignisKurz = $('musikEreignisKurz').value.trim();
+    e.cs3.musikEreignisHintergrund = $('musikEreignisHintergrund').value.trim();
     e.lok.name = $('lokname').value.trim();
     e.tippDauer = Number($('tipp').value) || 1.5;
     for (const i of document.querySelectorAll('#funktionen input')) {

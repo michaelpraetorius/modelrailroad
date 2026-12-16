@@ -48,10 +48,13 @@
     <input id="musikEreignis" inputmode="numeric" placeholder="1">
     <label for="musikEreignisKurz">Ereignis für die Kurze Runde mit Musik aus der CS3 (Nummer in der CS3, leer = dieses Schild gibt es nicht)</label>
     <input id="musikEreignisKurz" inputmode="numeric" placeholder="z. B. 2">
+    <label for="musikEreignisHintergrund">Ereignis für den Hintergrund mit Schnee und Wind aus der CS3 (Nummer, leer = dieses Schild gibt es nicht)</label>
+    <input id="musikEreignisHintergrund" inputmode="numeric" placeholder="z. B. 3">
     <p class="klein">Das Ereignis „Sound Weihnachten“ hat die Nummer 1. Probe mit Ton – erst speichern:</p>
     <div class="zeile" style="flex-wrap:wrap">
       <button type="button" data-test="cs3musik_an">Lied Weihnachtsfahrt an</button>
       <button type="button" data-test="cs3musik_kurz_an">Lied Kurze Runde an</button>
+      <button type="button" data-test="cs3musik_hintergrund_an">Schnee und Wind an</button>
       <button type="button" data-test="cs3musik_aus">Lied aus</button>
     </div>
   </section>
@@ -97,7 +100,8 @@
       <option value="kurzcs3">Kurze Runde mit Musik aus der Märklin CS3 (ca. 1½ Min.)</option>
       <option value="dialoge">Weihnachtsfahrt mit Musik aus der Märklin CS3 – Stimmen vom Handy, das Lied aus der Central Station (ca. 4 Min.)</option>
       <option value="still">Stille Runde – ohne Sound: nur Licht und Rauch, keine Stimmen, keine Musik (ca. 1½ Min.)</option>
-      <option value="hintergrund">Hintergrund – ganz langsam (Stufe 1), alle Lichter an, ohne jeden Ton</option>
+      <option value="hintergrund">Hintergrund – ganz langsam, Lichter an, ohne jeden Ton</option>
+      <option value="hintergrundcs3">Hintergrund – ganz langsam, Lichter an, Schnee und Wind aus der Märklin CS3</option>
       <option value="einfach">Einfach – anfahren, fahren, anhalten</option>
     </select>
     <div class="zeile">
@@ -110,6 +114,7 @@
     </div>
     <div class="zeile">
       <div><label for="kurzTempo">Kurze Runde: Tempo (%)</label><input id="kurzTempo" type="number" min="5" max="75"></div>
+      <div><label for="hintergrundTempo">Hintergrund: Tempo (%)</label><input id="hintergrundTempo" type="number" min="5" max="60"></div>
       <div><label for="hintergrundStunden">Hintergrund-Modus: Stunden, dann hält der Zug an</label><input id="hintergrundStunden" type="number" min="0.25" max="12" step="0.25"></div>
     </div>
     <p class="klein">Tipp: Miss mit der Stoppuhr, wie lange die Lok bei „Langsam“ für eine Runde um den Baum braucht, und trag das bei „Langsame Runde“ ein.</p>

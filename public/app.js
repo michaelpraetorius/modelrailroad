@@ -268,7 +268,7 @@
     // Musik sofort im Tipp starten – Telefone erlauben Ton nur direkt nach einer Berührung
     // Stille Runde und Hintergrund: gar kein Ton auf dem Handy.
     // Kein Lied vom Handy bei „dialoge“ und wenn das Lied dieses Programms aus der CS3 kommt.
-    const ton = art !== 'still' && art !== 'hintergrund';
+    const ton = art !== 'still' && art !== 'hintergrund' && art !== 'hintergrundcs3';
     const musik = ton && art !== 'dialoge' && !((zustand && zustand.cs3Musik) || []).includes(art);
     if (musik) Musik.starten(0, art);
     if (ton) Winter.starten();
