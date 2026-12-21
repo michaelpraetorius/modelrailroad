@@ -98,7 +98,7 @@ function startAbsagen() {
 }
 
 // ---- HTTP ---------------------------------------------------------------------
-const STAND = 'Weihnachtsfahrt 54 · 21.12.';
+const STAND = 'Weihnachtsfahrt 55 · 21.12.';
 
 const TYPEN = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -216,6 +216,8 @@ function datei(req, res, pfad) {
       let html = fs.readFileSync(path.join(OEFFENTLICH, 'index.html'), 'utf8');
       html = html.replace(/<!-- nur-mit-cs3:(\w+) -->[\s\S]*?<!-- \/nur-mit-cs3 -->\s*/g,
         (block, art) => (ablauf.musikEreignisFuer(art) ? block : ''));
+      // Kommt das Lied vom Mac, steht auf den Schildern „über die Stereoanlage“ statt „aus der Märklin CS3“
+      if ((einst.musik || {}).quelle === 'mac') html = html.replace(/aus der Märklin CS3/g, 'über die Stereoanlage');
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
       return res.end(req.method === 'HEAD' ? undefined : html);
     } catch (e) { console.log('[index]', e.message); }

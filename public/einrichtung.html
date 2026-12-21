@@ -62,7 +62,7 @@
   <h2>Jetzt läuft</h2>
   <section class="jetzt" id="jetzt" aria-live="polite">
     <div class="jz" id="jzFahrt"><span class="sym">🚂</span><div class="was"><b>Fahrt</b><span class="wie">…</span><div class="balken"><i></i></div></div><button type="button" data-aus="fahrt">Anhalten</button></div>
-    <div class="jz" id="jzLied"><span class="sym">🎵</span><div class="was"><b>Lied aus der CS3</b><span class="wie">…</span></div></div>
+    <div class="jz" id="jzLied"><span class="sym">🎵</span><div class="was"><b>Lied (Stereoanlage)</b><span class="wie">…</span></div></div>
     <div class="jz" id="jzLok"><span class="sym">💨</span><div class="was"><b>Lokgeräusche</b><span class="wie">…</span></div></div>
     <div class="jz" id="jzHandy"><span class="sym">📱</span><div class="was"><b>Handys</b><span class="wie">…</span></div></div>
     <div class="jz" id="jzLicht"><span class="sym">🕯️</span><div class="was"><b>Lichtstimmung</b><span class="wie">…</span></div><button type="button" data-aus="licht">Licht zurück</button></div>
@@ -79,6 +79,18 @@
     <input id="musikEreignisKurz" inputmode="numeric" placeholder="z. B. 2">
     <label for="musikEreignisHintergrund">Ereignis für den Hintergrund mit Schnee und Wind aus der CS3 (Nummer, leer = dieses Schild gibt es nicht)</label>
     <input id="musikEreignisHintergrund" inputmode="numeric" placeholder="z. B. 3">
+    <label for="mQuelle">Woher kommt das Lied bei diesen Fahrten?</label>
+    <select id="mQuelle">
+      <option value="cs3">Aus der Märklin CS3 (Ereignisse oben)</option>
+      <option value="mac">Vom Mac mini – Kopfhörerausgang oder AirPlay</option>
+    </select>
+    <div id="mMac">
+      <p class="klein">Wohin spielt der Mac das Lied? „Mac mini“ = Kopfhörerausgang bzw. eingebauter Lautsprecher (dann läuft der HomePod in der Küche weiter). Ein AirPlay-Lautsprecher belegt die Musik-App – dann pausiert die Geräuschkulisse für diese Fahrt.</p>
+      <div id="mGeraete"></div>
+      <label for="mLaut">Lautstärke des Liedes vom Mac (5–100)</label>
+      <input id="mLaut" type="number" min="5" max="100" step="5">
+      <p class="klein">Lieder: Weihnachtsfahrt = public/musik, Kurze Runde = public/musik/kurz, Hintergrund = public/musik/hintergrund.</p>
+    </div>
     <p class="klein">Das Ereignis „Sound Weihnachten“ hat die Nummer 1. Probe mit Ton – erst speichern:</p>
     <div class="zeile" style="flex-wrap:wrap">
       <button type="button" data-test="cs3musik_an">Lied Weihnachtsfahrt an</button>

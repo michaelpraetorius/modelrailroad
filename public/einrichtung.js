@@ -75,6 +75,10 @@
     $('hueIp').value = h.ip || '';
     $('hueStatus').textContent = h.schluessel ? 'Gekoppelt ✓' : 'Noch nicht gekoppelt';
     hueLampenZeigen();
+    const mu = einst.musik || {};
+    $('mQuelle').value = mu.quelle === 'mac' ? 'mac' : 'cs3';
+    $('mLaut').value = mu.lautstaerke || 50;
+    mZeigen();
     const hp = einst.homepod || {};
     $('hpAn').checked = !!hp.an;
     $('hpLaut').value = hp.lautstaerke || 25;
@@ -138,6 +142,27 @@
     catch (e) { status(e.message, 'fehler'); }
   });
 
+  // ---------- Lied vom Mac (Kopfhörerausgang / AirPlay) ----------
+  let mListe = [];
+  function mZeigen() {
+    $('mMac').hidden = $('mQuelle').value !== 'mac';
+    const gewaehlt = new Set(((einst.musik || {}).geraete || []));
+    const liste = mListe.length ? mListe : [...gewaehlt].map((k) => { const [name, art] = k.split('|'); return { name, art }; });
+    const box = $('mGeraete');
+    box.innerHTML = '';
+    for (const g of liste) {
+      const key = `${g.name}|${g.art || ''}`;
+      const z = document.createElement('label');
+      z.className = 'haken';
+      const i = document.createElement('input');
+      i.type = 'checkbox'; i.dataset.m = key; i.checked = gewaehlt.has(key);
+      const name = /^computer$/i.test(g.art || '') ? `${g.name} (Kopfhörerausgang des Macs)` : `${g.name}${g.art ? ` (${g.art})` : ''}`;
+      z.append(i, ' ' + name + (g.erreichbar === false ? ' – nicht erreichbar' : ''));
+      box.appendChild(z);
+    }
+  }
+  $('mQuelle').addEventListener('change', mZeigen);
+
   // ---------- HomePods ----------
   let hpListe = [];
   function hpZeigen() {
@@ -187,6 +212,8 @@
     for (const k of HAKEN) e.fahrt[k] = $(k).checked;
     e.hue = { ...(e.hue || {}), an: $('hueAn').checked, ip: $('hueIp').value.trim(),
       lampen: [...document.querySelectorAll('#hueLampen input[data-hue]')].filter((i) => i.checked).map((i) => i.dataset.hue) };
+    e.musik = { quelle: $('mQuelle').value, lautstaerke: Number($('mLaut').value) || 50,
+      geraete: [...document.querySelectorAll('#mGeraete input[data-m]')].filter((i) => i.checked).map((i) => i.dataset.m) };
     e.homepod = { an: $('hpAn').checked, lautstaerke: Number($('hpLaut').value) || 25,
       geraete: [...document.querySelectorAll('#hpGeraete input[data-hp]')].filter((i) => i.checked).map((i) => i.dataset.hp) };
     return e;
@@ -246,7 +273,7 @@
       $('jzFahrt').querySelector('.balken i').style.width = Math.round((f.fortschritt || 0) * 100) + '%';
     } else if (f.selbst) zeile('jzFahrt', true, `Selbst fahren · Stufe ${f.stufe}`);
     else zeile('jzFahrt', false, s.cs3.verbunden ? 'steht – bereit' : 'Central Station nicht verbunden', !s.cs3.verbunden);
-    zeile('jzLied', !!s.cs3.musik, s.cs3.musik ? `spielt (Ereignis ${s.cs3.musik}) → Stereoanlage` : 'aus');
+    zeile('jzLied', !!s.cs3.musik, s.cs3.musik === 'mac' ? 'spielt vom Mac mini' : s.cs3.musik ? `spielt aus der CS3 (Ereignis ${s.cs3.musik})` : 'aus');
     zeile('jzLok', s.lokGeraeusche, s.stumm ? 'aus (Ton-Notaus)' : s.lokGeraeusche ? 'an' : 'aus');
     const hz = s.handys === 1 ? '1 Handy verbunden' : `${s.handys} Handys verbunden`;
     zeile('jzHandy', s.handyTon, s.stumm ? `${hz} · stumm (Ton-Notaus)` : s.handyTon ? `${hz} · ${s.handyMusik ? 'Lied, Stimmen und Wind' : 'Stimmen und Wind'}` : `${hz} · still`);
@@ -351,7 +378,7 @@
     fuellen();
     pruefen();
     if (einst.hue && einst.hue.schluessel) hueHolen(true); // Namen der Lampen zeigen
-    api('/api/homepod/geraete').then((r) => { if (r.mac) { hpListe = r.geraete.filter((g) => !/^computer$/i.test(g.art || '')); hpZeigen(); } }).catch(() => {});
+    api('/api/homepod/geraete').then((r) => { if (r.mac) { hpListe = r.geraete.filter((g) => !/^computer$/i.test(g.art || '')); hpZeigen(); mListe = r.geraete; mZeigen(); } }).catch(() => {});
   })();
   // volle Adresse der normalen Steuerung anzeigen
   fetch('/api/adressen').then((r) => r.json()).then((d) => {

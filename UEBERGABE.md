@@ -1,4 +1,4 @@
-# Christbaum-Express – Übergabe für die Weiterentwicklung (Stand: Version 52)
+# Christbaum-Express – Übergabe für die Weiterentwicklung (Stand: Version 55)
 
 Diese Datei ist für alle, die am Projekt weiterarbeiten – Menschen wie KI-Assistenten.
 Lies sie ganz, dann `LIESMICH.md` (Bedienung und Einrichtung).
@@ -35,6 +35,7 @@ lib/einstellungen.js   Vorgaben + einstellungen.json
 lib/leiser.js          MP3 leiser machen über global_gain
 lib/update.js          neue Version von GitHub holen (Knopf in der Einrichtung)
 lib/hue.js             Lichtstimmung mit Philips Hue (lokale Hue-API v1, kein npm)
+lib/macmusik.js        Lied der „Stereoanlage“-Fahrten vom Mac (afplay oder AirPlay über die Musik-App)
 lib/homepod.js         Geräuschkulisse per AirPlay auf einem HomePod (Musik-App per osascript, nur Mac)
 public/index.html      Hauptseite mit Karussell (app.js, musik.js, kulisse.js)
 public/steuerung.*     eigene Seite /steuerung (Selbst fahren)
@@ -134,6 +135,12 @@ Ereignis bearbeiten → „Sound“ → USB → wav → Datei auf „CS3“ zieh
   und nie überlappend. Keine Melodie: das Lied wechselt mehrmals die Tonart.
 - Einrichtung „Jetzt läuft“ (GET /api/status, alle 2 s): Fahrt, CS3-Lied, Lokgeräusche, Handys, Licht, HomePod.
   Notaus „🔇 Ton aus“ (POST /api/ton-aus) gilt bis zur nächsten Fahrt.
+
+- Lied-Quelle (Einstellung `musik.quelle`): `cs3` = Ereignisse der CS3; `mac` = Datei aus public/musik (Weihnachtsfahrt),
+  public/musik/kurz, public/musik/hintergrund. Nur „Mac mini|computer“ gewählt → afplay (Kopfhörerausgang, HomePod läuft
+  weiter); AirPlay-Lautsprecher → Musik-App (dann ohne Geräuschkulisse). Vor jedem CS3-Lied wird „Go“ gesendet.
+- Dez. 2026: Tonteil der CS3 nach Brummen/Knarzen über ein Audiokabel zur Stereoanlage ausgefallen – Audio nie direkt
+  ohne Masse-Trennfilter verbinden.
 
 ## 5. Ideen für später
 
