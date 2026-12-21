@@ -98,7 +98,7 @@ function startAbsagen() {
 }
 
 // ---- HTTP ---------------------------------------------------------------------
-const STAND = 'Weihnachtsfahrt 50 · 21.12.';
+const STAND = 'Weihnachtsfahrt 52 · 21.12.';
 
 const TYPEN = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -317,6 +317,9 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, ablauf.geraeusche(d.an));
     }
     if (req.method === 'POST' && p === '/api/ton-aus') return json(res, 200, ablauf.tonNotaus());
+    if (p === '/api/status') return json(res, 200, { ...ablauf.status(), handys: zuhoerer.size, stand: STAND });
+    if (req.method === 'POST' && p === '/api/licht-aus') { ablauf.licht.ende(); return json(res, 200, { ok: true }); }
+    if (req.method === 'POST' && p === '/api/homepod/aus') { ablauf.homepods.notaus(); return json(res, 200, { ok: true }); }
     if (req.method === 'POST' && p === '/api/steuerung/ende') {
       return json(res, 200, { ok: await ablauf.beenden() });
     }
@@ -365,17 +368,18 @@ const server = http.createServer(async (req, res) => {
     // ---- HomePods (nur Mac) ----
     if (p === '/api/homepod/geraete') {
       if (!homepod.AUF_DEM_MAC) return json(res, 200, { mac: false, geraete: [] });
-      return json(res, 200, { mac: true, dateien: require('fs').existsSync(homepod.WIND), geraete: await homepod.geraete() });
+      return json(res, 200, { mac: true, dateien: require('fs').existsSync(homepod.BETT), geraete: await homepod.geraete() });
     }
     if (p === '/api/homepod/probe' && req.method === 'POST') {
       if (ablauf.laeuft || ablauf.manuell.aktiv) throw new Error('Während einer Fahrt laufen die HomePods schon');
       const hc = ablauf.homepods.cfg();
       if (!hc.geraete.length) throw new Error('Erst HomePods anhaken und speichern');
       if (!hc.an) throw new Error('Oben noch „HomePods an“ anhaken und speichern');
-      if (!ablauf.homepods.bereit()) throw new Error('Die Wind-Datei fehlt (public/klaenge/homepod-wind.m4a)');
-      ablauf.homepods.start();
-      setTimeout(() => { if (!ablauf.laeuft && !ablauf.manuell.aktiv) ablauf.homepods.ende(); }, 30000);
-      return json(res, 200, { ok: true, sekunden: 30 });
+      if (!ablauf.homepods.bereit()) throw new Error('Die Geräusch-Dateien fehlen noch (public/klaenge/homepod-bett.m4a)');
+      ablauf.homepods.start('probe', 0);
+      setTimeout(() => ablauf.homepods.ereignis('schlitten'), 6000);
+      setTimeout(() => { if (!ablauf.laeuft && !ablauf.manuell.aktiv) ablauf.homepods.ende(); }, 35000);
+      return json(res, 200, { ok: true, sekunden: 35 });
     }
     if (p === '/api/hue/probe' && req.method === 'POST') {
       if (ablauf.laeuft || ablauf.manuell.aktiv) throw new Error('Während einer Fahrt läuft die Lichtstimmung schon');

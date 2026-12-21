@@ -33,6 +33,18 @@
     .leiste button { flex: 1; padding: 14px; transition: background .2s, border-color .2s; }
     button.haupt.gespeichert { background: #2e7d32; border-color: #2e7d32; }
     .leiste button.tonaus { flex: 0 0 auto; background: #1f1f1f; border-color: #1f1f1f; color: #fff; font-weight: 700; }
+    .jetzt { display: grid; gap: 8px; }
+    .jz { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 12px; background: #f6f4ef; opacity: .6; }
+    .jz.an { background: #eaf5ec; opacity: 1; }
+    .jz.warn { background: #fdecea; opacity: 1; }
+    .jz .sym { font-size: 22px; width: 28px; text-align: center; }
+    .jz .was { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .jz .wie { font-size: 14px; color: #555; }
+    .jz button { padding: 6px 12px; font-size: 14px; }
+    .jz:not(.an) button { display: none; }
+    .jz .balken { height: 4px; background: #ddd; border-radius: 2px; margin-top: 4px; overflow: hidden; display: none; }
+    .jz.an .balken { display: block; }
+    .jz .balken i { display: block; height: 100%; width: 0; background: #2e7d32; transition: width 1s linear; }
     .meldung { position: fixed; left: 50%; bottom: 84px; transform: translate(-50%, 20px); max-width: min(92vw, 520px);
       padding: 10px 16px; border-radius: 12px; background: #1f3a2b; color: #fff; font-size: 15px; line-height: 1.35;
       box-shadow: 0 6px 20px rgba(0,0,0,.25); opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; z-index: 10; }
@@ -46,6 +58,16 @@
   <h1>🎄 Einrichtung</h1>
   <p class="klein">Diese Seite ist für dich, nicht für die Familie. Die Familie bekommt <a href="/">die große Seite</a> über den <a href="/qr">QR-Code</a>.</p>
   <div id="verbindung" class="status">Verbindung wird geprüft …</div>
+
+  <h2>Jetzt läuft</h2>
+  <section class="jetzt" id="jetzt" aria-live="polite">
+    <div class="jz" id="jzFahrt"><span class="sym">🚂</span><div class="was"><b>Fahrt</b><span class="wie">…</span><div class="balken"><i></i></div></div><button type="button" data-aus="fahrt">Anhalten</button></div>
+    <div class="jz" id="jzLied"><span class="sym">🎵</span><div class="was"><b>Lied aus der CS3</b><span class="wie">…</span></div></div>
+    <div class="jz" id="jzLok"><span class="sym">💨</span><div class="was"><b>Lokgeräusche</b><span class="wie">…</span></div></div>
+    <div class="jz" id="jzHandy"><span class="sym">📱</span><div class="was"><b>Handys</b><span class="wie">…</span></div></div>
+    <div class="jz" id="jzLicht"><span class="sym">🕯️</span><div class="was"><b>Lichtstimmung</b><span class="wie">…</span></div><button type="button" data-aus="licht">Licht zurück</button></div>
+    <div class="jz" id="jzHomepod"><span class="sym">🔊</span><div class="was"><b>HomePod</b><span class="wie">…</span></div><button type="button" data-aus="homepod">Aus</button></div>
+  </section>
 
   <h2>1 · Central Station</h2>
   <section>
@@ -175,16 +197,16 @@
     <p class="klein">Lampen anhaken, dann unten <b>Speichern</b>.</p>
   </section>
 
-  <h2>8 · HomePods (Schneewind)</h2>
+  <h2>8 · HomePod (Geräuschkulisse)</h2>
   <section>
-    <p class="klein">Der Mac mini schickt während der Fahrt leises Schneewind-Rauschen an die HomePods – nur Geräusch, keine Melodie, damit es nicht mit dem Lied kollidiert. Danach spielt die Musik-App wieder dort, wo sie vorher war. Nicht bei Hintergrund und stiller Runde.</p>
+    <p class="klein">Bei den Fahrten mit Ton aus der CS3 spielt der HomePod hinter den Zuschauern leise die Welt um den Zug: Kaminknistern, ein Waldkauz, Kinderlachen, ein Pferdeschlitten mit Schellen – und eine Kirchenglocke in der Ferne, wenn der Lokführer sie hört. Nur Geräusche, keine Melodie. Danach spielt die Musik-App wieder dort, wo sie vorher war.</p>
     <label class="haken"><input type="checkbox" id="hpAn">HomePods an</label>
     <div id="hpGeraete"></div>
     <label for="hpLaut">Lautstärke der HomePods (5–60)</label>
     <input id="hpLaut" type="number" min="5" max="60" step="5">
     <div class="zeile" style="flex-wrap:wrap">
       <button type="button" id="hpHolen">HomePods suchen</button>
-      <button type="button" id="hpProbe">Mit Ton ausprobieren (30 s)</button>
+      <button type="button" id="hpProbe">Mit Ton ausprobieren (35 s)</button>
     </div>
     <p class="klein">Beim ersten Mal fragt der Mac, ob „node“ die Musik-App steuern darf – bitte erlauben.</p>
   </section>

@@ -1,4 +1,4 @@
-# Christbaum-Express – Übergabe für die Weiterentwicklung (Stand: Version 47)
+# Christbaum-Express – Übergabe für die Weiterentwicklung (Stand: Version 52)
 
 Diese Datei ist für alle, die am Projekt weiterarbeiten – Menschen wie KI-Assistenten.
 Lies sie ganz, dann `LIESMICH.md` (Bedienung und Einrichtung).
@@ -35,7 +35,7 @@ lib/einstellungen.js   Vorgaben + einstellungen.json
 lib/leiser.js          MP3 leiser machen über global_gain
 lib/update.js          neue Version von GitHub holen (Knopf in der Einrichtung)
 lib/hue.js             Lichtstimmung mit Philips Hue (lokale Hue-API v1, kein npm)
-lib/homepod.js         Schneewind per AirPlay auf HomePods (Musik-App per osascript, nur Mac)
+lib/homepod.js         Geräuschkulisse per AirPlay auf einem HomePod (Musik-App per osascript, nur Mac)
 public/index.html      Hauptseite mit Karussell (app.js, musik.js, kulisse.js)
 public/steuerung.*     eigene Seite /steuerung (Selbst fahren)
 public/einrichtung.*   Einrichtung /einrichtung (erreichbar über das Zahnrad)
@@ -128,9 +128,12 @@ Ereignis bearbeiten → „Sound“ → USB → wav → Datei auf „CS3“ zieh
   leuchten, machen mit; wer während der Fahrt eine Lampe ausschaltet, dem bleibt sie aus. Grund: Ein
   Ausschalten am Ende hat Apple-Home-Automationen ausgelöst, die weitere Geräte abgeschaltet haben.
 
-- HomePods: nur Geräusch (Schneewind, `public/klaenge/homepod-wind.m4a`, nicht im Repo), keine Melodie –
-  das Lied (Handy/CS3) wechselt mehrmals die Tonart (D/G-Dur → g/c-Moll → Es/As-Dur), Glocken würden sich
-  beißen. Vorher gemerkte AirPlay-Ausgabe, Lautstärken und Wiederholung werden am Ende zurückgestellt.
+- HomePod (hinter den Zuschauern): nur bei Fahrten mit CS3-Ton (dialoge, kurzcs3, hintergrundcs3). Grundstimmung
+  `public/klaenge/homepod-bett.m4a` (Kamin, Schleife), Ereignisse homepod-kauz/kinder/schlitten/glocke.m4a (jeweils
+  mit Grundstimmung darin; nicht im Repo). Die Glocke kommt zur Stimme „glocken-1“ (Vorrang), andere nach Plan
+  und nie überlappend. Keine Melodie: das Lied wechselt mehrmals die Tonart.
+- Einrichtung „Jetzt läuft“ (GET /api/status, alle 2 s): Fahrt, CS3-Lied, Lokgeräusche, Handys, Licht, HomePod.
+  Notaus „🔇 Ton aus“ (POST /api/ton-aus) gilt bis zur nächsten Fahrt.
 
 ## 5. Ideen für später
 

@@ -166,7 +166,7 @@
     } catch (e) { status(e.message, 'fehler'); }
   });
   $('hpProbe').addEventListener('click', async () => {
-    try { await api('/api/homepod/probe', {}); status('Schneewind auf den HomePods – 30 Sekunden lang', 'ok'); }
+    try { await api('/api/homepod/probe', {}); status('Kaminknistern auf dem HomePod, nach 6 s fährt der Pferdeschlitten vorbei – 35 Sekunden lang', 'ok'); }
     catch (e) { status(e.message, 'fehler'); }
   });
 
@@ -228,6 +228,41 @@
     einst.lok.uid = uid;
     $('lokinfo').textContent = `Von Hand: UID 0x${uid.toString(16)} – noch speichern!`;
   });
+
+  // ---------- Jetzt läuft (alle 2 s) ----------
+  function zeile(id, an, text, warn) {
+    const z = $(id);
+    z.classList.toggle('an', !!an && !warn);
+    z.classList.toggle('warn', !!warn);
+    z.querySelector('.wie').textContent = text;
+  }
+  const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  async function jetztZeigen() {
+    let s;
+    try { s = await api('/api/status'); } catch { return; }
+    const f = s.fahrt;
+    if (f.laeuft) {
+      zeile('jzFahrt', true, `${f.name} · ${f.text || ''} · noch ${mmss(f.rest || 0)}`);
+      $('jzFahrt').querySelector('.balken i').style.width = Math.round((f.fortschritt || 0) * 100) + '%';
+    } else if (f.selbst) zeile('jzFahrt', true, `Selbst fahren · Stufe ${f.stufe}`);
+    else zeile('jzFahrt', false, s.cs3.verbunden ? 'steht – bereit' : 'Central Station nicht verbunden', !s.cs3.verbunden);
+    zeile('jzLied', !!s.cs3.musik, s.cs3.musik ? `spielt (Ereignis ${s.cs3.musik}) → Stereoanlage` : 'aus');
+    zeile('jzLok', s.lokGeraeusche, s.stumm ? 'aus (Ton-Notaus)' : s.lokGeraeusche ? 'an' : 'aus');
+    const hz = s.handys === 1 ? '1 Handy verbunden' : `${s.handys} Handys verbunden`;
+    zeile('jzHandy', s.handyTon, s.stumm ? `${hz} · stumm (Ton-Notaus)` : s.handyTon ? `${hz} · ${s.handyMusik ? 'Lied, Stimmen und Wind' : 'Stimmen und Wind'}` : `${hz} · still`);
+    const l = s.licht;
+    zeile('jzLicht', l.aktiv, !l.eingerichtet ? 'nicht eingerichtet' : l.aktiv
+      ? `Kerzenlicht: ${l.lampen.map((x) => x.name + (x.kerze ? ' 🕯️' : '')).join(', ') || '…'}` : 'bereit – startet mit der Fahrt');
+    const h = s.homepod;
+    zeile('jzHomepod', h.aktiv, !h.mac ? 'nur auf dem Mac' : !h.eingerichtet ? (h.an ? 'Geräusch-Dateien fehlen noch' : 'aus') : h.aktiv
+      ? `${h.geraete.join(', ')}: ${h.jetzt || 'startet …'} (Lautstärke ${h.lautstaerke})` : `bereit – ${h.geraete.join(', ')}, bei Fahrten mit CS3-Ton`);
+  }
+  document.querySelectorAll('[data-aus]').forEach((b) => b.addEventListener('click', async () => {
+    const pfad = { fahrt: '/api/halt', licht: '/api/licht-aus', homepod: '/api/homepod/aus' }[b.dataset.aus];
+    try { await api(pfad, {}); status('Erledigt ✓', 'ok'); setTimeout(jetztZeigen, 500); } catch (e) { status(e.message, 'fehler'); }
+  }));
+  jetztZeigen();
+  setInterval(jetztZeigen, 2000);
 
   $('tonaus').addEventListener('click', async () => {
     try { await api('/api/ton-aus', {}); status('Ton aus – HomePods, CS3-Lied, Lokgeräusche und Handys sind still. Der Zug fährt weiter.', 'ok'); }
