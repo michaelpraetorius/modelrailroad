@@ -1,4 +1,4 @@
-# Christbaum-Express – Übergabe für die Weiterentwicklung (Stand: Version 42)
+# Christbaum-Express – Übergabe für die Weiterentwicklung (Stand: Version 43)
 
 Diese Datei ist für alle, die am Projekt weiterarbeiten – Menschen wie KI-Assistenten.
 Lies sie ganz, dann `LIESMICH.md` (Bedienung und Einrichtung).
@@ -121,7 +121,10 @@ Ereignis bearbeiten → „Sound“ → USB → wav → Datei auf „CS3“ zieh
 - Hue: Schlüssel und Bridge-IP stehen nur in `einstellungen.json`; die API gibt den Schlüssel nur maskiert
   heraus. Licht-Fehler werden nur protokolliert und stoppen nie eine Fahrt. Höchstens eine Änderung
   pro Sekunde je Lampe (Glimmen reihum alle 1,2 s). Vor der Fahrt wird der Zustand gemerkt und danach
-  in 3 s genau so zurückgesetzt (Farbe nach `colormode`, `on` zuletzt im selben Befehl).
+  in 3 s zurückgesetzt (Helligkeit und Farbe nach `colormode`).
+- Hue schaltet nie etwas ein oder aus (kein `on` im Befehl, seit Version 43): Nur Lampen, die beim Start
+  leuchten, machen mit; wer während der Fahrt eine Lampe ausschaltet, dem bleibt sie aus. Grund: Ein
+  Ausschalten am Ende hat Apple-Home-Automationen ausgelöst, die weitere Geräte abgeschaltet haben.
 
 ## 5. Ideen für später
 
