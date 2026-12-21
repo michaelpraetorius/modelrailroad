@@ -18,6 +18,13 @@
     const s = $('verbindung');
     s.textContent = text;
     s.className = 'status ' + (art || '');
+    // Zusätzlich unten über dem Speichern-Knopf einblenden – oben sieht man es beim Scrollen nicht
+    const m = $('meldung');
+    if (!m || !art) return;
+    m.textContent = text;
+    m.className = 'meldung zeigen' + (art === 'fehler' ? ' fehler' : '');
+    clearTimeout(status.uhr);
+    status.uhr = setTimeout(() => { m.className = 'meldung' + (art === 'fehler' ? ' fehler' : ''); }, art === 'fehler' ? 6000 : 3000);
   }
 
   async function api(pfad, daten) {
@@ -185,12 +192,24 @@
   });
 
   $('speichern').addEventListener('click', async () => {
+    const b = $('speichern');
+    b.disabled = true;
+    b.textContent = 'Speichere …';
     try {
       einst = await api('/api/einstellungen', einsammeln());
       fuellen();
       status('Gespeichert ✓', 'ok');
+      b.textContent = 'Gespeichert ✓';
+      b.classList.add('gespeichert');
       setTimeout(pruefen, 1500);
-    } catch (e) { status(e.message, 'fehler'); }
+    } catch (e) {
+      status('Nicht gespeichert: ' + e.message, 'fehler');
+      b.textContent = 'Speichern';
+    } finally {
+      b.disabled = false;
+      clearTimeout(b.uhr);
+      b.uhr = setTimeout(() => { b.textContent = 'Speichern'; b.classList.remove('gespeichert'); }, 2500);
+    }
   });
 
   document.querySelectorAll('[data-test]').forEach((b) => b.addEventListener('click', async () => {
