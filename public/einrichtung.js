@@ -75,6 +75,10 @@
     $('hueIp').value = h.ip || '';
     $('hueStatus').textContent = h.schluessel ? 'Gekoppelt ✓' : 'Noch nicht gekoppelt';
     hueLampenZeigen();
+    const hp = einst.homepod || {};
+    $('hpAn').checked = !!hp.an;
+    $('hpLaut').value = hp.lautstaerke || 25;
+    hpZeigen();
   }
 
   // ---------- Philips Hue ----------
@@ -134,6 +138,36 @@
     catch (e) { status(e.message, 'fehler'); }
   });
 
+  // ---------- HomePods ----------
+  let hpListe = [];
+  function hpZeigen() {
+    const box = $('hpGeraete');
+    const gewaehlt = new Set(((einst.homepod || {}).geraete || []));
+    const liste = hpListe.length ? hpListe : [...gewaehlt].map((name) => ({ name }));
+    box.innerHTML = '';
+    for (const g of liste) {
+      const z = document.createElement('label');
+      z.className = 'haken';
+      const i = document.createElement('input');
+      i.type = 'checkbox'; i.dataset.hp = g.name; i.checked = gewaehlt.has(g.name);
+      z.append(i, ' ' + g.name + (g.art ? ` (${g.art})` : '') + (g.erreichbar === false ? ' – nicht erreichbar' : ''));
+      box.appendChild(z);
+    }
+  }
+  $('hpHolen').addEventListener('click', async () => {
+    try {
+      const r = await api('/api/homepod/geraete');
+      if (!r.mac) return status('HomePods gehen nur, wenn der Server auf dem Mac läuft', 'fehler');
+      hpListe = r.geraete.filter((g) => !/^computer$/i.test(g.art || ''));
+      hpZeigen();
+      status(r.dateien ? `${hpListe.length} Lautsprecher gefunden – anhaken und speichern` : 'Lautsprecher gefunden, aber die Geräusch-Dateien fehlen noch', r.dateien ? 'ok' : 'fehler');
+    } catch (e) { status(e.message, 'fehler'); }
+  });
+  $('hpProbe').addEventListener('click', async () => {
+    try { await api('/api/homepod/probe', {}); status('Schneewind auf den HomePods – 30 Sekunden lang', 'ok'); }
+    catch (e) { status(e.message, 'fehler'); }
+  });
+
   function einsammeln() {
     const e = structuredClone(einst);
     e.cs3.host = $('host').value.trim() || e.cs3.host;
@@ -151,6 +185,8 @@
     for (const k of HAKEN) e.fahrt[k] = $(k).checked;
     e.hue = { ...(e.hue || {}), an: $('hueAn').checked, ip: $('hueIp').value.trim(),
       lampen: [...document.querySelectorAll('#hueLampen input[data-hue]')].filter((i) => i.checked).map((i) => i.dataset.hue) };
+    e.homepod = { an: $('hpAn').checked, lautstaerke: Number($('hpLaut').value) || 25,
+      geraete: [...document.querySelectorAll('#hpGeraete input[data-hp]')].filter((i) => i.checked).map((i) => i.dataset.hp) };
     return e;
   }
 

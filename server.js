@@ -15,6 +15,7 @@ const { Ablauf } = require('./lib/ablauf');
 const E = require('./lib/einstellungen');
 const update = require('./lib/update');
 const hue = require('./lib/hue');
+const homepod = require('./lib/homepod');
 
 let einst = E.laden();
 const PORT = Number(process.env.PORT) || einst.port || 8080;
@@ -97,7 +98,7 @@ function startAbsagen() {
 }
 
 // ---- HTTP ---------------------------------------------------------------------
-const STAND = 'Weihnachtsfahrt 46 · 21.12.';
+const STAND = 'Weihnachtsfahrt 47 · 21.12.';
 
 const TYPEN = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -359,6 +360,18 @@ const server = http.createServer(async (req, res) => {
       try { karte = await hue.kerzenLampen(einst.hue.ip, einst.hue.schluessel); } catch {}
       for (const l of liste) l.kerze = !!(karte[l.id] && karte[l.id].kerze);
       return json(res, 200, { lampen: liste });
+    }
+    // ---- HomePods (nur Mac) ----
+    if (p === '/api/homepod/geraete') {
+      if (!homepod.AUF_DEM_MAC) return json(res, 200, { mac: false, geraete: [] });
+      return json(res, 200, { mac: true, dateien: require('fs').existsSync(homepod.WIND), geraete: await homepod.geraete() });
+    }
+    if (p === '/api/homepod/probe' && req.method === 'POST') {
+      if (ablauf.laeuft || ablauf.manuell.aktiv) throw new Error('Während einer Fahrt laufen die HomePods schon');
+      if (!ablauf.homepods.bereit()) throw new Error('Erst HomePods anhaken, „HomePods an“ anhaken und speichern');
+      ablauf.homepods.start();
+      setTimeout(() => { if (!ablauf.laeuft && !ablauf.manuell.aktiv) ablauf.homepods.ende(); }, 30000);
+      return json(res, 200, { ok: true, sekunden: 30 });
     }
     if (p === '/api/hue/probe' && req.method === 'POST') {
       if (ablauf.laeuft || ablauf.manuell.aktiv) throw new Error('Während einer Fahrt läuft die Lichtstimmung schon');

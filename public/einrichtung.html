@@ -174,6 +174,20 @@
     <p class="klein">Lampen anhaken, dann unten <b>Speichern</b>.</p>
   </section>
 
+  <h2>8 · HomePods (Schneewind)</h2>
+  <section>
+    <p class="klein">Der Mac mini schickt während der Fahrt leises Schneewind-Rauschen an die HomePods – nur Geräusch, keine Melodie, damit es nicht mit dem Lied kollidiert. Danach spielt die Musik-App wieder dort, wo sie vorher war. Nicht bei Hintergrund und stiller Runde.</p>
+    <label class="haken"><input type="checkbox" id="hpAn">HomePods an</label>
+    <div id="hpGeraete"></div>
+    <label for="hpLaut">Lautstärke der HomePods (5–60)</label>
+    <input id="hpLaut" type="number" min="5" max="60" step="5">
+    <div class="zeile" style="flex-wrap:wrap">
+      <button type="button" id="hpHolen">HomePods suchen</button>
+      <button type="button" id="hpProbe">Mit Ton ausprobieren (30 s)</button>
+    </div>
+    <p class="klein">Beim ersten Mal fragt der Mac, ob „node“ die Musik-App steuern darf – bitte erlauben.</p>
+  </section>
+
   <div class="leiste">
     <button class="haupt" id="speichern" type="button">Speichern</button>
     <div id="meldung" class="meldung" role="status" aria-live="polite"></div>
