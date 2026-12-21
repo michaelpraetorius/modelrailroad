@@ -3,93 +3,192 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#16181c">
   <title>Christbaum-Express – Einrichtung</title>
   <link rel="icon" href="icon.svg">
   <style>
-    :root { --rot: #c8102e; --tanne: #0c3326; --gold: #f2c14e; }
+    /* Im Stil der Märklin Central Station 3: dunkle Flächen, helle Schrift, blaue Auswahl,
+       rote STOP- und grüne GO-Taste oben rechts, Reiter für die Bereiche. */
+    :root {
+      --grund: #16181c; --leiste: #0f1013; --karte: #23262c; --karte2: #2b2f36; --linie: #3a3f47;
+      --text: #e9ebee; --leise: #9aa1ab; --blau: #3d8fe0; --blau2: #2f74bb; --gruen: #2fa65a; --rot: #d7263d; --gelb: #f2c14e;
+    }
     * { box-sizing: border-box; }
-    body { margin: 0; font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f4f1ea; color: #1d1d1d; }
-    main { max-width: 640px; margin: 0 auto; padding: 20px 16px 80px; }
-    h1 { font-family: Georgia, serif; color: var(--tanne); margin: 0 0 4px; }
-    h2 { font-size: 18px; margin: 28px 0 10px; color: var(--tanne); }
-    .klein { color: #666; font-size: 14px; }
-    section { background: #fff; border-radius: 14px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-    label { display: block; margin: 10px 0 4px; font-weight: 600; font-size: 14px; }
-    input, select { width: 100%; font: inherit; padding: 10px 12px; border: 1px solid #ccc; border-radius: 10px; background: #fff; }
-    input[type=checkbox] { width: auto; margin-right: 8px; transform: scale(1.3); }
-    .zeile { display: flex; gap: 10px; align-items: end; }
+    html { background: var(--grund); }
+    body { margin: 0; font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--grund); color: var(--text); }
+    a { color: var(--blau); }
+    /* Kopfleiste */
+    .kopf { position: sticky; top: 0; z-index: 5; background: var(--leiste); border-bottom: 1px solid #000; }
+    .kopf .oben { max-width: 980px; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 10px 14px; }
+    .marke { font-weight: 700; letter-spacing: .02em; white-space: nowrap; }
+    .marke small { display: block; font-weight: 400; color: var(--leise); font-size: 12px; letter-spacing: 0; }
+    .status { flex: 1; min-width: 0; font-size: 13px; color: var(--leise); display: flex; align-items: center; gap: 8px; overflow: hidden; }
+    .status::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%; background: #666; }
+    .status.ok::before { background: var(--gruen); box-shadow: 0 0 8px var(--gruen); }
+    .status.fehler::before { background: var(--rot); box-shadow: 0 0 8px var(--rot); }
+    .status.fehler { color: #ff9aa6; }
+    .stopgo { display: flex; gap: 8px; }
+    .stopgo button { width: 64px; height: 40px; border-radius: 8px; border: 0; font-weight: 800; letter-spacing: .06em; color: #fff; cursor: pointer; }
+    .stopgo .stop { background: var(--rot); box-shadow: inset 0 -3px 0 rgba(0,0,0,.25); }
+    .stopgo .go { background: var(--gruen); box-shadow: inset 0 -3px 0 rgba(0,0,0,.25); }
+    /* Reiter */
+    .reiter { max-width: 980px; margin: 0 auto; display: flex; gap: 2px; padding: 0 8px; overflow-x: auto; }
+    .reiter button { flex: 1; min-width: 86px; background: transparent; border: 0; border-bottom: 3px solid transparent; color: var(--leise);
+      padding: 8px 6px 9px; font: inherit; font-size: 13px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .reiter button span { font-size: 20px; line-height: 1; }
+    .reiter button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--blau); background: rgba(61,143,224,.08); }
+    /* Inhalt */
+    main { max-width: 980px; margin: 0 auto; padding: 16px 14px 96px; }
+    .seite { display: none; }
+    .seite.zeigen { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-items: start; }
+    .karte { background: var(--karte); border: 1px solid var(--linie); border-radius: 12px; padding: 14px 16px 16px; }
+    .karte.breit { grid-column: 1 / -1; }
+    .karte h2 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--leise); font-weight: 700; }
+    .klein { color: var(--leise); font-size: 13px; }
+    label { display: block; margin: 10px 0 4px; font-weight: 600; font-size: 13px; color: #c9ced6; }
+    input, select { width: 100%; font: inherit; padding: 9px 11px; border: 1px solid var(--linie); border-radius: 8px; background: #1b1e23; color: var(--text); }
+    input:focus, select:focus { outline: 2px solid var(--blau); outline-offset: -1px; }
+    input[type=checkbox] { width: 18px; height: 18px; margin: 0 10px 0 0; accent-color: var(--blau); flex: none; }
+    .zeile { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; }
     .zeile > * { flex: 1; }
     .zeile > button { flex: none; }
-    .haken { display: flex; align-items: center; font-weight: 500; margin: 10px 0; }
-    button { font: inherit; padding: 10px 14px; border-radius: 10px; border: 1px solid #bbb; background: #fafafa; cursor: pointer; white-space: nowrap; }
-    button.haupt { background: var(--rot); border-color: var(--rot); color: #fff; font-weight: 700; }
-    button:disabled { opacity: .5; }
-    .funktion { display: grid; grid-template-columns: 1fr 90px auto auto; gap: 8px; align-items: center; margin: 8px 0; }
+    .haken { display: flex; align-items: center; font-weight: 500; margin: 8px 0; color: var(--text); }
+    button { font: inherit; padding: 9px 13px; border-radius: 8px; border: 1px solid var(--linie); background: var(--karte2); color: var(--text); cursor: pointer; white-space: nowrap; }
+    button:hover { border-color: #566070; }
+    button:active { transform: translateY(1px); }
+    button:disabled { opacity: .45; cursor: default; }
+    details summary { cursor: pointer; }
+    code { background: #1b1e23; padding: 2px 6px; border-radius: 6px; }
+    .funktion { display: grid; grid-template-columns: 1fr 80px auto auto; gap: 8px; align-items: center; margin: 6px 0; }
     .funktion span { font-weight: 600; }
-    .status { padding: 8px 12px; border-radius: 10px; background: #eee; margin: 12px 0 0; }
-    .status.ok { background: #e3f6e8; color: #145a2a; }
-    .status.fehler { background: #fde8ea; color: #8e0b20; }
-    .leiste { position: sticky; bottom: 0; background: #f4f1ea; padding: 12px 0; display: flex; gap: 10px; }
-    .leiste button { flex: 1; padding: 14px; transition: background .2s, border-color .2s; }
-    button.haupt.gespeichert { background: #2e7d32; border-color: #2e7d32; }
-    .leiste button.tonaus { flex: 0 0 auto; background: #1f1f1f; border-color: #1f1f1f; color: #fff; font-weight: 700; }
+    .funktion input { padding: 7px 9px; }
+    .funktion button { padding: 7px 10px; }
+    /* Jetzt läuft */
     .jetzt { display: grid; gap: 8px; }
-    .schilder { display: grid; gap: 10px; }
-    .schilder > div { display: flex; flex-direction: column; gap: 2px; }
-    .jz { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 12px; background: #f6f4ef; opacity: .6; }
-    .jz.an { background: #eaf5ec; opacity: 1; }
-    .jz.warn { background: #fdecea; opacity: 1; }
+    .jz { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; background: #1d2025; border: 1px solid #2c3037; opacity: .55; }
+    .jz.an { opacity: 1; border-color: #2c6b43; background: linear-gradient(90deg, rgba(47,166,90,.16), #1d2025 60%); }
+    .jz.warn { opacity: 1; border-color: #7a2531; background: linear-gradient(90deg, rgba(215,38,61,.18), #1d2025 60%); }
     .jz .sym { font-size: 22px; width: 28px; text-align: center; }
     .jz .was { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-    .jz .wie { font-size: 14px; color: #555; }
-    .jz button { padding: 6px 12px; font-size: 14px; }
+    .jz .wie { font-size: 13px; color: var(--leise); }
+    .jz button { padding: 6px 12px; font-size: 13px; }
     .jz:not(.an) button { display: none; }
-    .jz .balken { height: 4px; background: #ddd; border-radius: 2px; margin-top: 4px; overflow: hidden; display: none; }
+    .jz .balken { height: 4px; background: #33373e; border-radius: 2px; margin-top: 6px; overflow: hidden; display: none; }
     .jz.an .balken { display: block; }
-    .jz .balken i { display: block; height: 100%; width: 0; background: #2e7d32; transition: width 1s linear; }
-    .meldung { position: fixed; left: 50%; bottom: 84px; transform: translate(-50%, 20px); max-width: min(92vw, 520px);
-      padding: 10px 16px; border-radius: 12px; background: #1f3a2b; color: #fff; font-size: 15px; line-height: 1.35;
-      box-shadow: 0 6px 20px rgba(0,0,0,.25); opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; z-index: 10; }
+    .jz .balken i { display: block; height: 100%; width: 0; background: var(--gruen); transition: width 1s linear; }
+    .kacheln { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+    .kacheln button { padding: 14px 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; white-space: normal; text-align: center; }
+    .kacheln button span { font-size: 22px; }
+    .schilder { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+    .schilder > div { background: #1d2025; border: 1px solid #2c3037; border-radius: 10px; padding: 10px 12px; }
+    .schilder b { display: block; margin-bottom: 2px; }
+    #hueLampen, #hpGeraete, #mGeraete { max-height: 280px; overflow: auto; margin-top: 6px; }
+    /* Fußleiste */
+    .leiste { position: fixed; left: 0; right: 0; bottom: 0; background: var(--leiste); border-top: 1px solid #000; z-index: 5; }
+    .leiste .innen { max-width: 980px; margin: 0 auto; display: flex; gap: 10px; padding: 10px 14px; }
+    .leiste button { padding: 13px 16px; font-weight: 700; }
+    .leiste .tonaus { background: #30343b; }
+    .leiste .haupt { flex: 1; background: var(--blau); border-color: var(--blau); color: #fff; transition: background .2s, border-color .2s; }
+    .leiste .haupt:hover { background: var(--blau2); }
+    button.haupt.gespeichert { background: var(--gruen); border-color: var(--gruen); }
+    .meldung { position: fixed; left: 50%; bottom: 78px; transform: translate(-50%, 20px); max-width: min(92vw, 560px);
+      padding: 10px 16px; border-radius: 10px; background: #1f5135; color: #fff; font-size: 14px; line-height: 1.35;
+      box-shadow: 0 6px 20px rgba(0,0,0,.45); opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; z-index: 10; }
     .meldung.zeigen { opacity: 1; transform: translate(-50%, 0); }
-    .meldung.fehler { background: #b3261e; }
-    a { color: var(--rot); }
+    .meldung.fehler { background: #8e1c2b; }
+    @media (max-width: 600px) { .kopf .oben { flex-wrap: wrap; } .marke { flex: 1; } .status { order: 3; flex-basis: 100%; }
+      .marke small { display: none; } .stopgo button { width: 56px; } .reiter button { min-width: 68px; font-size: 12px; } }
   </style>
 </head>
 <body>
-<main>
-  <h1>🎄 Einrichtung</h1>
-  <p class="klein">Diese Seite ist für dich, nicht für die Familie. Die Familie bekommt <a href="/">die große Seite</a> über den <a href="/qr">QR-Code</a>.</p>
-  <div id="verbindung" class="status">Verbindung wird geprüft …</div>
+<header class="kopf">
+  <div class="oben">
+    <div class="marke">🎄 Christbaum-Express<small>Einrichtung</small></div>
+    <div id="verbindung" class="status">Verbindung wird geprüft …</div>
+    <div class="stopgo">
+      <button type="button" class="stop" data-test="strom_aus" title="Nothalt: Gleisstrom aus">STOP</button>
+      <button type="button" class="go" data-test="strom_an" title="Gleisstrom an">GO</button>
+    </div>
+  </div>
+  <nav class="reiter" role="tablist">
+    <button type="button" role="tab" data-seite="uebersicht"><span>🏠</span>Übersicht</button>
+    <button type="button" role="tab" data-seite="fahrten"><span>🎄</span>Fahrten</button>
+    <button type="button" role="tab" data-seite="lok"><span>🚂</span>Lok</button>
+    <button type="button" role="tab" data-seite="raum"><span>🕯️</span>Licht &amp; Ton</button>
+    <button type="button" role="tab" data-seite="system"><span>⚙️</span>System</button>
+  </nav>
+</header>
 
-  <h2>Jetzt läuft</h2>
-  <section class="jetzt" id="jetzt" aria-live="polite">
+<main>
+  <!-- ÜBERSICHT -->
+  <div class="seite" id="seite-uebersicht">
+    <section class="karte breit">
+      <h2>Jetzt läuft</h2>
+      <div class="jetzt" id="jetzt" aria-live="polite">
     <div class="jz" id="jzFahrt"><span class="sym">🚂</span><div class="was"><b>Fahrt</b><span class="wie">…</span><div class="balken"><i></i></div></div><button type="button" data-aus="fahrt">Anhalten</button></div>
     <div class="jz" id="jzLied"><span class="sym">🎵</span><div class="was"><b>Lied (Stereoanlage)</b><span class="wie">…</span></div></div>
     <div class="jz" id="jzLok"><span class="sym">💨</span><div class="was"><b>Lokgeräusche</b><span class="wie">…</span></div></div>
     <div class="jz" id="jzHandy"><span class="sym">📱</span><div class="was"><b>Handys</b><span class="wie">…</span></div></div>
     <div class="jz" id="jzLicht"><span class="sym">🕯️</span><div class="was"><b>Lichtstimmung</b><span class="wie">…</span></div><button type="button" data-aus="licht">Licht zurück</button></div>
     <div class="jz" id="jzHomepod"><span class="sym">🔊</span><div class="was"><b>HomePod</b><span class="wie">…</span></div><button type="button" data-aus="homepod">Aus</button></div>
-  </section>
+      </div>
+    </section>
+    <section class="karte breit">
+      <h2>Schnell</h2>
+      <div class="kacheln">
+        <button type="button" id="probefahrt"><span>▶️</span>Probefahrt</button>
+        <button type="button" data-test="alles_aus"><span>🌫️</span>Alle Geräusche und Rauch aus</button>
+        <button type="button" data-test="richtung"><span>🔁</span>Richtung wechseln</button>
+        <button type="button" onclick="location.href='/steuerung'"><span>🎛️</span>Selbst fahren</button>
+        <button type="button" onclick="location.href='/'"><span>📱</span>Seite der Familie</button>
+        <button type="button" onclick="location.href='/qr'"><span>🔳</span>QR-Code</button>
+      </div>
+      <p class="klein">„Probefahrt“ startet genau das, was der rote Knopf auf dem Telefon startet (Art der Fahrt unter „Fahrten“). Steuerung fürs Handy: <code id="steueradresse">/steuerung</code></p>
+    </section>
+  </div>
 
-  <h2>1 · Central Station</h2>
-  <section>
-    <label for="host">IP-Adresse der CS3</label>
-    <input id="host" inputmode="decimal" placeholder="192.168.5.124">
-    <label for="musikEreignis">Ereignis für die Weihnachtsfahrt mit Musik aus der CS3 (Nummer in der CS3, leer = aus)</label>
+  <!-- FAHRTEN -->
+  <div class="seite" id="seite-fahrten">
+    <section class="karte breit">
+      <h2>Schilder auf dem Handy</h2>
+      <p class="klein">Welche Fahrten die Familie sieht. Schilder mit Lied aus der CS3 bzw. über AirPlay erscheinen nur, wenn das Ereignis eingerichtet bzw. das Lied auf dem Mac vorhanden ist.</p>
+    <div class="schilder">
+      <div><b>Weihnachtsfahrt</b>
+        <label class="haken"><input type="checkbox" data-karte="weihnachtsfahrt">Ton vom Gerät</label>
+        <label class="haken"><input type="checkbox" data-karte="dialoge">Lied aus der CS3 + Gerät</label>
+        <label class="haken"><input type="checkbox" data-karte="weihnachtsmac">Lied über AirPlay + Gerät</label></div>
+      <div><b>Kurze Runde</b>
+        <label class="haken"><input type="checkbox" data-karte="kurz">Ton vom Gerät</label>
+        <label class="haken"><input type="checkbox" data-karte="kurzcs3">Lied aus der CS3 + Gerät</label>
+        <label class="haken"><input type="checkbox" data-karte="kurzmac">Lied über AirPlay + Gerät</label></div>
+      <div><b>Hintergrund</b>
+        <label class="haken"><input type="checkbox" data-karte="hintergrund">ohne Ton</label>
+        <label class="haken"><input type="checkbox" data-karte="hintergrundcs3">Schnee und Wind aus der CS3</label>
+        <label class="haken"><input type="checkbox" data-karte="hintergrundmac">Schnee und Wind über AirPlay</label></div>
+      <div><b>Selbst fahren</b>
+        <label class="haken"><input type="checkbox" data-karte="manuell">anzeigen</label></div>
+    </div>
+    </section>
+    <section class="karte">
+      <h2>Lied aus der Central Station</h2>
+    <label for="musikEreignis">Ereignis · Weihnachtsfahrt</label>
     <input id="musikEreignis" inputmode="numeric" placeholder="1">
-    <label for="musikEreignisKurz">Ereignis für die Kurze Runde mit Musik aus der CS3 (Nummer in der CS3, leer = dieses Schild gibt es nicht)</label>
+    <label for="musikEreignisKurz">Ereignis · Kurze Runde</label>
     <input id="musikEreignisKurz" inputmode="numeric" placeholder="z. B. 2">
-    <label for="musikEreignisHintergrund">Ereignis für den Hintergrund mit Schnee und Wind aus der CS3 (Nummer, leer = dieses Schild gibt es nicht)</label>
+    <label for="musikEreignisHintergrund">Ereignis · Hintergrund (Schnee und Wind)</label>
     <input id="musikEreignisHintergrund" inputmode="numeric" placeholder="z. B. 3">
-    <div id="mMac">
-      <h3>Lied „über AirPlay“ (vom Mac mini)</h3>
+      <p class="klein">Nummer des Ereignisses in der CS3, leer = dieses Schild gibt es nicht.</p>
+    </section>
+    <section class="karte">
+      <h2>Lied über AirPlay (Mac mini)</h2>
       <p class="klein">Für die Schilder „Musik über AirPlay“. Wohin spielt der Mac das Lied? „Mac mini“ = Kopfhörerausgang bzw. eingebauter Lautsprecher (dann läuft der HomePod in der Küche weiter). Ein AirPlay-Lautsprecher belegt die Musik-App – dann pausiert die Geräuschkulisse für diese Fahrt.</p>
       <div id="mGeraete"></div>
       <label for="mLaut">Lautstärke des Liedes vom Mac (5–100)</label>
       <input id="mLaut" type="number" min="5" max="100" step="5">
       <p class="klein">Lieder: Weihnachtsfahrt = public/musik, Kurze Runde = public/musik/kurz, Hintergrund = public/musik/hintergrund.</p>
-    </div>
-    <p class="klein">Das Ereignis „Sound Weihnachten“ hat die Nummer 1. Probe mit Ton – erst speichern:</p>
+    </section>
+    <section class="karte breit">
+      <h2>Lied ausprobieren – mit Ton, erst speichern</h2>
     <div class="zeile" style="flex-wrap:wrap">
       <button type="button" data-test="cs3musik_an">Lied Weihnachtsfahrt an</button>
       <button type="button" data-test="cs3musik_kurz_an">Lied Kurze Runde an</button>
@@ -97,42 +196,9 @@
       <button type="button" data-test="macmusik_an">Lied über AirPlay an</button>
       <button type="button" data-test="cs3musik_aus">Lied aus</button>
     </div>
-  </section>
-
-  <h2>2 · Lok</h2>
-  <section>
-    <div class="zeile">
-      <div>
-        <label for="lokwahl">Lok aus der CS3</label>
-        <select id="lokwahl"><option value="">– erst „Loks holen“ –</option></select>
-      </div>
-      <button id="lokshole" type="button">Loks holen</button>
-    </div>
-    <div class="klein" id="lokinfo"></div>
-    <details style="margin-top:12px">
-      <summary class="klein">Lok von Hand eintragen</summary>
-      <div class="zeile">
-        <div><label for="protokoll">Protokoll</label>
-          <select id="protokoll"><option value="mfx">mfx</option><option value="mm">Motorola (MM2)</option><option value="dcc">DCC</option></select></div>
-        <div><label for="adresse">Adresse</label><input id="adresse" type="number" min="1" max="16383"></div>
-        <button id="handuebernehmen" type="button">Übernehmen</button>
-      </div>
-      <p class="klein">Bei mfx ist das die Schienenadresse (SID), nicht die Lokadresse. Am einfachsten ist „Loks holen“.</p>
-    </details>
-    <label for="lokname">Name, der auf dem Telefon steht</label>
-    <input id="lokname" placeholder="z. B. Weihnachtsexpress">
-  </section>
-
-  <h2>3 · Funktionen der Lok</h2>
-  <section>
-    <p class="klein">Welche Funktionstaste (F0, F1, …) ist bei deiner Lok was? Mit „an“ und „aus“ direkt ausprobieren – dafür muss die Lok oben gespeichert sein.</p>
-    <div id="funktionen"></div>
-    <label for="tipp">Geräusch beim Antippen so lange an (Sekunden)</label>
-    <input id="tipp" type="number" min="0.3" max="10" step="0.1">
-  </section>
-
-  <h2>4 · Die Fahrt</h2>
-  <section>
+    </section>
+    <section class="karte breit">
+      <h2>Ablauf der Fahrt</h2>
     <label for="art">Art der Fahrt</label>
     <select id="art">
       <option value="weihnachtsfahrt">Weihnachtsfahrt – mit Anheizen, Stimmen und Betriebsende (ca. 4 Min.)</option>
@@ -142,6 +208,9 @@
       <option value="still">Stille Runde – ohne Sound: nur Licht und Rauch, keine Stimmen, keine Musik (ca. 1½ Min.)</option>
       <option value="hintergrund">Hintergrund – ganz langsam, Lichter an, ohne jeden Ton</option>
       <option value="hintergrundcs3">Hintergrund – ganz langsam, Lichter an, Schnee und Wind aus der Märklin CS3</option>
+      <option value="weihnachtsmac">Weihnachtsfahrt mit Musik über AirPlay – Stimmen vom Handy, das Lied vom Mac mini</option>
+      <option value="kurzmac">Kurze Runde mit Musik über AirPlay</option>
+      <option value="hintergrundmac">Hintergrund – ganz langsam, Lichter an, Schnee und Wind über AirPlay</option>
       <option value="einfach">Einfach – anfahren, fahren, anhalten</option>
     </select>
     <div class="zeile">
@@ -162,56 +231,54 @@
     <select id="richtung"><option value="egal">so lassen, wie sie gerade ist</option><option value="vor">vorwärts</option><option value="zurueck">rückwärts</option></select>
     <label class="haken"><input type="checkbox" id="anheizen">Vorher anheizen (Feuer, Kohle, Pumpen)</label>
     <label class="haken"><input type="checkbox" id="betriebsende">Nachher Betriebsende (Lok wird abgestellt)</label>
-  </section>
+    </section>
+  </div>
 
-  <h2>5 · Ausprobieren</h2>
-  <section>
-    <p><a href="/steuerung" style="color:inherit">Normale Steuerung öffnen</a> – selbst fahren: Losfahren, schneller, langsamer, Fahrt beenden. Ohne Musik. Adresse fürs Handy: <code id="steueradresse">/steuerung</code></p>
-    <div class="zeile" style="flex-wrap:wrap">
-      <button type="button" data-test="strom_an">Gleis-Strom an</button>
-      <button type="button" data-test="alles_aus">Alle Geräusche und Rauch aus</button>
-      <button type="button" data-test="strom_aus">Nothalt (Strom aus)</button>
-      <button type="button" data-test="richtung">Richtung wechseln</button>
-      <button type="button" id="probefahrt">Probefahrt</button>
+  <!-- LOK -->
+  <div class="seite" id="seite-lok">
+    <section class="karte">
+      <h2>Central Station</h2>
+      <label for="host">IP-Adresse der Central Station</label>
+      <input id="host" inputmode="decimal" placeholder="192.168.5.124">
+      <p class="klein">Nach einem Wechsel der Zentrale: IP eintragen, speichern, dann „Loks holen“.</p>
+    </section>
+    <section class="karte">
+      <h2>Lok</h2>
+    <div class="zeile">
+      <div>
+        <label for="lokwahl">Lok aus der CS3</label>
+        <select id="lokwahl"><option value="">– erst „Loks holen“ –</option></select>
+      </div>
+      <button id="lokshole" type="button">Loks holen</button>
     </div>
-    <p class="klein">„Probefahrt“ startet genau das, was der rote Knopf auf dem Telefon startet. Vorher speichern.</p>
-  </section>
+    <div class="klein" id="lokinfo"></div>
+    <details style="margin-top:12px">
+      <summary class="klein">Lok von Hand eintragen</summary>
+      <div class="zeile">
+        <div><label for="protokoll">Protokoll</label>
+          <select id="protokoll"><option value="mfx">mfx</option><option value="mm">Motorola (MM2)</option><option value="dcc">DCC</option></select></div>
+        <div><label for="adresse">Adresse</label><input id="adresse" type="number" min="1" max="16383"></div>
+        <button id="handuebernehmen" type="button">Übernehmen</button>
+      </div>
+      <p class="klein">Bei mfx ist das die Schienenadresse (SID), nicht die Lokadresse. Am einfachsten ist „Loks holen“.</p>
+    </details>
+    <label for="lokname">Name, der auf dem Telefon steht</label>
+    <input id="lokname" placeholder="z. B. Weihnachtsexpress">
+    </section>
+    <section class="karte breit">
+      <h2>Funktionen der Lok</h2>
+    <p class="klein">Welche Funktionstaste (F0, F1, …) ist bei deiner Lok was? Mit „an“ und „aus“ direkt ausprobieren – dafür muss die Lok oben gespeichert sein.</p>
+    <div id="funktionen"></div>
+    <label for="tipp">Geräusch beim Antippen so lange an (Sekunden)</label>
+    <input id="tipp" type="number" min="0.3" max="10" step="0.1">
+    </section>
+  </div>
 
-  <h2>6 · Neue Version</h2>
-  <section>
-    <p class="klein">Holt die neueste Fassung von GitHub und startet den Server neu. Deine Einstellungen, Lieder, Bilder und Stimmen bleiben erhalten. Nicht während einer Fahrt.</p>
-    <p>Läuft gerade: <b id="standjetzt">…</b></p>
-    <div class="zeile" style="flex-wrap:wrap">
-      <button type="button" id="updatesuchen">Nach neuer Version suchen</button>
-      <button type="button" id="updateholen" disabled>Neue Version holen</button>
-    </div>
-    <ul id="updateliste" class="klein"></ul>
-  </section>
-
-  <h2>Schilder auf dem Handy</h2>
-  <section>
-    <p class="klein">Welche Fahrten die Familie auf dem Handy sieht. Schilder mit Lied aus der CS3 bzw. über AirPlay erscheinen nur, wenn das Ereignis eingerichtet bzw. das Lied auf dem Mac vorhanden ist.</p>
-    <div class="schilder">
-      <div><b>Weihnachtsfahrt</b>
-        <label class="haken"><input type="checkbox" data-karte="weihnachtsfahrt">Ton vom Gerät</label>
-        <label class="haken"><input type="checkbox" data-karte="dialoge">Lied aus der CS3 + Gerät</label>
-        <label class="haken"><input type="checkbox" data-karte="weihnachtsmac">Lied über AirPlay + Gerät</label></div>
-      <div><b>Kurze Runde</b>
-        <label class="haken"><input type="checkbox" data-karte="kurz">Ton vom Gerät</label>
-        <label class="haken"><input type="checkbox" data-karte="kurzcs3">Lied aus der CS3 + Gerät</label>
-        <label class="haken"><input type="checkbox" data-karte="kurzmac">Lied über AirPlay + Gerät</label></div>
-      <div><b>Hintergrund</b>
-        <label class="haken"><input type="checkbox" data-karte="hintergrund">ohne Ton</label>
-        <label class="haken"><input type="checkbox" data-karte="hintergrundcs3">Schnee und Wind aus der CS3</label>
-        <label class="haken"><input type="checkbox" data-karte="hintergrundmac">Schnee und Wind über AirPlay</label></div>
-      <div><b>Selbst fahren</b>
-        <label class="haken"><input type="checkbox" data-karte="manuell">anzeigen</label></div>
-    </div>
-  </section>
-
-  <h2>7 · Lichtstimmung (Philips Hue)</h2>
-  <section>
-    <p class="klein">Ausgewählte Hue-Lampen begleiten die Fahrt: zur Abfahrt warmes Kerzenlicht, während der Fahrt ein sanftes Glimmen, danach leuchten sie wieder genau wie vorher. Apple Home bleibt unberührt.</p>
+  <!-- LICHT & TON -->
+  <div class="seite" id="seite-raum">
+    <section class="karte">
+      <h2>Lichtstimmung · Philips Hue</h2>
+      <p class="klein">Ausgewählte Hue-Lampen begleiten die Fahrt: zur Abfahrt gedimmtes, warmes Kerzenlicht, während der Fahrt Kerzenflackern (🕯️ = eingebauter Kerzeneffekt), danach wieder genau wie vorher. Nur Lampen, die beim Start leuchten, machen mit. Apple Home bleibt unberührt.</p>
     <label class="haken"><input type="checkbox" id="hueAn">Lichtstimmung an</label>
     <div class="zeile">
       <div><label for="hueIp">IP-Adresse der Hue Bridge</label><input id="hueIp" inputmode="decimal" placeholder="z. B. 192.168.5.20"></div>
@@ -227,11 +294,10 @@
       <button type="button" id="hueProbe">Lichtstimmung ausprobieren (20 s)</button>
     </div>
     <p class="klein">Lampen anhaken, dann unten <b>Speichern</b>.</p>
-  </section>
-
-  <h2>8 · HomePod (Geräuschkulisse)</h2>
-  <section>
-    <p class="klein">Bei den Fahrten mit Ton aus der CS3 spielt der HomePod hinter den Zuschauern leise die Welt um den Zug: Kaminknistern, ein Waldkauz, Kinderlachen, ein Pferdeschlitten mit Schellen – und eine Kirchenglocke in der Ferne, wenn der Lokführer sie hört. Nur Geräusche, keine Melodie. Danach spielt die Musik-App wieder dort, wo sie vorher war.</p>
+    </section>
+    <section class="karte">
+      <h2>HomePod · Geräuschkulisse</h2>
+      <p class="klein">Bei den Fahrten mit Lied über die Stereoanlage (CS3 oder AirPlay) spielt der HomePod hinter den Zuschauern leise die Welt um den Zug: Kaminknistern, Waldkauz, Kinderlachen, Pferdeschlitten – und die Kirchenglocke, wenn der Lokführer sie hört. Nur Geräusche, keine Melodie.</p>
     <label class="haken"><input type="checkbox" id="hpAn">HomePods an</label>
     <div id="hpGeraete"></div>
     <label for="hpLaut">Lautstärke der HomePods (5–60)</label>
@@ -241,14 +307,52 @@
       <button type="button" id="hpProbe">Mit Ton ausprobieren (35 s)</button>
     </div>
     <p class="klein">Beim ersten Mal fragt der Mac, ob „node“ die Musik-App steuern darf – bitte erlauben.</p>
-  </section>
+    </section>
+  </div>
 
-  <div class="leiste">
-    <button type="button" id="tonaus" class="tonaus" title="Sofort Ruhe: HomePods, Lied aus der CS3, Lokgeräusche, Handys">🔇 Ton aus</button>
-    <button class="haupt" id="speichern" type="button">Speichern</button>
-    <div id="meldung" class="meldung" role="status" aria-live="polite"></div>
+  <!-- SYSTEM -->
+  <div class="seite" id="seite-system">
+    <section class="karte">
+      <h2>Neue Version</h2>
+    <p class="klein">Holt die neueste Fassung von GitHub und startet den Server neu. Deine Einstellungen, Lieder, Bilder und Stimmen bleiben erhalten. Nicht während einer Fahrt.</p>
+    <p>Läuft gerade: <b id="standjetzt">…</b></p>
+    <div class="zeile" style="flex-wrap:wrap">
+      <button type="button" id="updatesuchen">Nach neuer Version suchen</button>
+      <button type="button" id="updateholen" disabled>Neue Version holen</button>
+    </div>
+    <ul id="updateliste" class="klein"></ul>
+    </section>
+    <section class="karte">
+      <h2>Hinweise</h2>
+      <p class="klein">Diese Seite ist für dich, nicht für die Familie. Die Familie bekommt <a href="/">die große Seite</a> über den <a href="/qr">QR-Code</a>.</p>
+      <p class="klein">Audio niemals im laufenden Betrieb an die Central Station stecken oder abziehen – nur bei ausgeschalteten Geräten, und am besten mit Masse-Trennfilter.</p>
+    </section>
   </div>
 </main>
+
+<footer class="leiste">
+  <div class="innen">
+    <button type="button" id="tonaus" class="tonaus" title="Sofort Ruhe: HomePod, Lied, Lokgeräusche, Handys">🔇 Ton aus</button>
+    <button class="haupt" id="speichern" type="button">Speichern</button>
+  </div>
+  <div id="meldung" class="meldung" role="status" aria-live="polite"></div>
+</footer>
+
+<script>
+  // Reiter: der gewählte bleibt in der Adresse (#fahrten), damit ein Neuladen dort bleibt
+  (function () {
+    const knoepfe = [...document.querySelectorAll('.reiter [data-seite]')];
+    function zeige(name) {
+      if (!document.getElementById('seite-' + name)) name = 'uebersicht';
+      knoepfe.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.seite === name)));
+      document.querySelectorAll('.seite').forEach((s) => s.classList.toggle('zeigen', s.id === 'seite-' + name));
+      if (location.hash.slice(1) !== name) history.replaceState(null, '', '#' + name);
+    }
+    knoepfe.forEach((b) => b.addEventListener('click', () => { zeige(b.dataset.seite); window.scrollTo(0, 0); }));
+    zeige(location.hash.slice(1) || 'uebersicht');
+    window.addEventListener('hashchange', () => zeige(location.hash.slice(1)));
+  })();
+</script>
 <script src="einrichtung.js"></script>
 </body>
 </html>
