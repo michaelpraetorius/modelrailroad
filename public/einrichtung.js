@@ -15,9 +15,12 @@
   const HAKEN = ['anheizen', 'betriebsende'];
 
   function status(text, art, nurOben) {
-    const s = $('verbindung');
-    s.textContent = text;
-    s.className = 'status ' + (art || '');
+    // Oben steht nur die Verbindung; Rückmeldungen zu Knöpfen kommen unten als kurze Meldung
+    if (nurOben || !art) {
+      const s = $('verbindung');
+      s.textContent = text;
+      s.className = 'status ' + (art || '');
+    }
     // Zusätzlich unten über dem Speichern-Knopf einblenden – oben sieht man es beim Scrollen nicht
     const m = $('meldung');
     if (!m || !art || nurOben) return;
@@ -106,7 +109,7 @@
     try {
       hueLampen = (await api('/api/hue/lampen')).lampen;
       hueLampenZeigen();
-      if (!still) status(`${hueLampen.length} Hue-Lampen gefunden – anhaken und speichern`, 'ok');
+      if (!still) status(`${hueLampen.length} Hue-Lampen gefunden – gewünschte einschalten`, 'ok');
     } catch (e) { if (!still) status(e.message, 'fehler'); }
   }
   $('hueLampenHolen').addEventListener('click', () => hueHolen(false));
@@ -127,7 +130,7 @@
         if (r.gekoppelt) {
           einst = await api('/api/einstellungen');
           $('hueStatus').textContent = 'Gekoppelt ✓';
-          status('Mit der Hue Bridge verbunden ✓ – jetzt Lampen anhaken und speichern', 'ok');
+          status('Mit der Hue Bridge verbunden – jetzt Lampen einschalten', 'ok');
           await hueHolen(true);
           return;
         }
@@ -186,7 +189,7 @@
       if (!r.mac) return status('HomePods gehen nur, wenn der Server auf dem Mac läuft', 'fehler');
       hpListe = r.geraete.filter((g) => !/^computer$/i.test(g.art || ''));
       hpZeigen();
-      status(r.dateien ? `${hpListe.length} Lautsprecher gefunden – anhaken und speichern` : 'Lautsprecher gefunden, aber die Geräusch-Dateien fehlen noch', r.dateien ? 'ok' : 'fehler');
+      status(r.dateien ? `${hpListe.length} Lautsprecher gefunden – gewünschte einschalten` : 'Lautsprecher gefunden, aber die Geräusch-Dateien fehlen noch', r.dateien ? 'ok' : 'fehler');
     } catch (e) { status(e.message, 'fehler'); }
   });
   $('hpProbe').addEventListener('click', async () => {
@@ -246,7 +249,7 @@
     einst.lok.uid = l.uid;
     if (!$('lokname').value || loks.some((x) => x.name === $('lokname').value)) $('lokname').value = l.name;
     const fn = l.funktionen && l.funktionen.length ? ' · belegte Funktionen: ' + l.funktionen.map((f) => 'F' + f.nr).join(', ') : '';
-    $('lokinfo').textContent = `Gewählt: ${l.name} (UID 0x${l.uid.toString(16)})${fn} – noch speichern!`;
+    $('lokinfo').textContent = `Gewählt: ${l.name} (UID 0x${l.uid.toString(16)})${fn}`;
   });
 
   $('handuebernehmen').addEventListener('click', async () => {
@@ -254,7 +257,8 @@
     if (!a) return;
     const { uid } = await api(`/api/uid?protokoll=${$('protokoll').value}&adresse=${encodeURIComponent(a)}`);
     einst.lok.uid = uid;
-    $('lokinfo').textContent = `Von Hand: UID 0x${uid.toString(16)} – noch speichern!`;
+    $('lokinfo').textContent = `Von Hand: UID 0x${uid.toString(16)}`;
+    autoSpeichern();
   });
 
   // ---------- Jetzt läuft (alle 2 s) ----------
@@ -268,6 +272,7 @@
   async function jetztZeigen() {
     let s;
     try { s = await api('/api/status'); } catch { return; }
+    stopZeigen(s.cs3.gleis);
     const f = s.fahrt;
     if (f.laeuft) {
       zeile('jzFahrt', true, `${f.name} · ${f.text || ''} · noch ${mmss(f.rest || 0)}`);
@@ -287,14 +292,53 @@
   }
   document.querySelectorAll('[data-aus]').forEach((b) => b.addEventListener('click', async () => {
     const pfad = { fahrt: '/api/halt', licht: '/api/licht-aus', homepod: '/api/homepod/aus' }[b.dataset.aus];
-    try { await api(pfad, {}); status('Erledigt ✓', 'ok'); setTimeout(jetztZeigen, 500); } catch (e) { status(e.message, 'fehler'); }
+    try { await api(pfad, {}); status('Erledigt', 'ok'); setTimeout(jetztZeigen, 500); } catch (e) { status(e.message, 'fehler'); }
   }));
   jetztZeigen();
   setInterval(jetztZeigen, 2000);
 
   $('tonaus').addEventListener('click', async () => {
-    try { await api('/api/ton-aus', {}); status('Ton aus – HomePods, CS3-Lied, Lokgeräusche und Handys sind still. Der Zug fährt weiter.', 'ok'); }
+    try { await api('/api/ton-aus', {}); status('Alles stumm – Lied, HomePod, Lokgeräusche und Handys. Der Zug fährt weiter.', 'ok'); }
     catch (e) { status(e.message, 'fehler'); }
+  });
+
+  // ---------- STOP wie an der CS3: ein Knopf, zeigt den Zustand und schaltet um ----------
+  let gleis = null;
+  function stopZeigen(z) {
+    gleis = z;
+    const b = $('stopknopf');
+    b.classList.toggle('gestoppt', z === 'stop');
+    b.title = z === 'stop' ? 'Gleisstrom ist AUS – tippen zum Einschalten' : 'Gleisstrom ist an – tippen für STOP';
+  }
+  $('stopknopf').addEventListener('click', async () => {
+    const was = gleis === 'stop' ? 'strom_an' : 'strom_aus';
+    try { await api('/api/test', { was }); stopZeigen(was === 'strom_an' ? 'go' : 'stop'); status(was === 'strom_an' ? 'Gleisstrom an' : 'STOP – Gleisstrom aus', 'ok'); }
+    catch (e) { status(e.message, 'fehler'); }
+  });
+
+  // ---------- Automatisch speichern ----------
+  // Jede Änderung wird gespeichert: Schalter und Auswahllisten sofort, Textfelder kurz nach dem Tippen
+  // bzw. beim Verlassen des Feldes. Kein „Speichern“-Knopf mehr, den man vergessen kann.
+  let speicherUhr = null;
+  let speichertGerade = Promise.resolve();
+  function autoSpeichern() {
+    clearTimeout(speicherUhr);
+    speicherUhr = null;
+    speichertGerade = speichertGerade.then(async () => {
+      try {
+        einst = await api('/api/einstellungen', einsammeln());
+        status('Gespeichert', 'ok');
+        setTimeout(pruefen, 1200);
+      } catch (e) { status('Nicht gespeichert: ' + e.message, 'fehler'); }
+    });
+    return speichertGerade;
+  }
+  const bereich = document.querySelector('main');
+  bereich.addEventListener('change', (e) => { if (e.target.matches('input, select')) autoSpeichern(); });
+  bereich.addEventListener('input', (e) => {
+    if (!e.target.matches('input:not([type=checkbox]), select')) return;
+    clearTimeout(speicherUhr);
+    speicherUhr = setTimeout(autoSpeichern, 1000);
   });
 
   $('speichern').addEventListener('click', async () => {
@@ -319,7 +363,7 @@
   });
 
   document.querySelectorAll('[data-test]').forEach((b) => b.addEventListener('click', async () => {
-    try { await api('/api/test', { was: b.dataset.test }); status('Gesendet ✓', 'ok'); }
+    try { await api('/api/test', { was: b.dataset.test }); status('Gesendet', 'ok'); }
     catch (e) { status(e.message, 'fehler'); }
   }));
 
@@ -370,7 +414,7 @@
   async function pruefen() {
     try {
       const z = await api('/api/zustand');
-      status(z.verbunden ? `Verbunden mit der Central Station (${einst.cs3.host}) ✓ · ${z.stand}` : `Keine Verbindung zur Central Station unter ${einst.cs3.host} · ${z.stand}`, z.verbunden ? 'ok' : 'fehler', true);
+      status(z.verbunden ? `Central Station verbunden (${einst.cs3.host}) · ${z.stand}` : `Central Station nicht erreichbar (${einst.cs3.host}) · ${z.stand}`, z.verbunden ? 'ok' : 'fehler', true);
     } catch { status('Server nicht erreichbar', 'fehler', true); }
   }
 

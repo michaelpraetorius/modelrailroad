@@ -98,7 +98,7 @@ function startAbsagen() {
 }
 
 // ---- HTTP ---------------------------------------------------------------------
-const STAND = 'Weihnachtsfahrt 58 · 21.12.';
+const STAND = 'Weihnachtsfahrt 59 · 21.12.';
 
 const TYPEN = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -379,8 +379,8 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/homepod/probe' && req.method === 'POST') {
       if (ablauf.laeuft || ablauf.manuell.aktiv) throw new Error('Während einer Fahrt laufen die HomePods schon');
       const hc = ablauf.homepods.cfg();
-      if (!hc.geraete.length) throw new Error('Erst HomePods anhaken und speichern');
-      if (!hc.an) throw new Error('Oben noch „HomePods an“ anhaken und speichern');
+      if (!hc.geraete.length) throw new Error('Erst einen HomePod einschalten');
+      if (!hc.an) throw new Error('Erst „HomePods an“ einschalten');
       if (!ablauf.homepods.bereit()) throw new Error('Die Geräusch-Dateien fehlen noch (public/klaenge/homepod-bett.m4a)');
       ablauf.homepods.start('probe', 0);
       setTimeout(() => ablauf.homepods.ereignis('schlitten'), 6000);
@@ -389,7 +389,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (p === '/api/hue/probe' && req.method === 'POST') {
       if (ablauf.laeuft || ablauf.manuell.aktiv) throw new Error('Während einer Fahrt läuft die Lichtstimmung schon');
-      if (!ablauf.licht.bereit()) throw new Error('Erst Hue verbinden, Lampen wählen, „Lichtstimmung“ anhaken und speichern');
+      if (!ablauf.licht.bereit()) throw new Error('Erst Hue verbinden, Lampen wählen und „Lichtstimmung an“ einschalten');
       ablauf.licht.start();
       setTimeout(() => { if (!ablauf.laeuft && !ablauf.manuell.aktiv) ablauf.licht.ende(); }, 20000);
       return json(res, 200, { ok: true, sekunden: 20 });
@@ -413,7 +413,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && p === '/api/test') {
       const b = await koerper(req);
       const uid = einst.lok.uid;
-      if (uid === null || uid === undefined) throw Object.assign(new Error('Erst eine Lok wählen und speichern'), { code: 'KEINE_LOK' });
+      if (uid === null || uid === undefined) throw Object.assign(new Error('Erst eine Lok wählen'), { code: 'KEINE_LOK' });
       if (b.was === 'funktion') { ablauf.funktion(Number(b.nr), !!b.an); }
       else if (b.was === 'strom_an') cs3.go();
       else if (b.was === 'strom_aus') { ablauf.anhalten(); cs3.stop(); }

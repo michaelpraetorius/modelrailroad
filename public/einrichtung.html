@@ -3,111 +3,149 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#d6d6d6">
+  <meta name="theme-color" content="#ffffff">
   <title>Christbaum-Express – Einrichtung</title>
   <link rel="icon" href="icon.svg">
   <style>
-    /* Im Stil der Märklin Central Station 3: hellgraue Flächen, weiße Kacheln, graue Symbolknöpfe
-       mit Beschriftung darunter, STOP rot in weißem Kasten, Gleisfarben Grün/Rot. Keine Emojis. */
+    /* Märklin-Farben (Rot, Weiß, Anthrazit), aber moderne, ruhige Bedienung:
+       Navigation links (am Handy oben), klare Karten, Schalter statt Häkchen, Speichern automatisch. */
     :root {
-      --grund: #e4e4e4; --leiste: #d6d6d6; --kachel: #ffffff; --rand: #c4c4c4; --knopf: #a3a3a3; --knopf2: #8c8c8c;
-      --text: #222; --leise: #6b6b6b; --gruen: #3aa635; --rot: #e2001a; --blau: #2f6fb5; --gelb: #fff3b0;
+      --rot: #d6001c; --rot-dunkel: #a80016; --rot-hell: #fdecee;
+      --text: #1b1b1b; --leise: #6a6d72; --linie: #e3e3e3; --grund: #f4f4f3; --weiss: #fff;
+      --gruen: #1f8a3b; --gruen-hell: #e7f5ec; --gelb-hell: #fff6dd;
+      --radius: 14px; --schatten: 0 1px 2px rgba(0,0,0,.05), 0 2px 10px rgba(0,0,0,.04);
     }
     * { box-sizing: border-box; }
     html { background: var(--grund); }
-    body { margin: 0; font: 15px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif; background: var(--grund); color: var(--text); }
-    a { color: var(--blau); }
-    svg.ico { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-    /* Kopfleiste wie die Symbolleiste der CS3 */
-    .kopf { position: sticky; top: 0; z-index: 5; background: var(--leiste); border-bottom: 1px solid #bdbdbd; }
-    .kopf .innen { max-width: 1000px; margin: 0 auto; display: flex; align-items: flex-start; gap: 10px; padding: 8px 12px 6px; }
-    .stopknopf { height: 46px; min-width: 70px; padding: 0 12px; background: #fff; border: 1px solid #cfcfcf; border-radius: 8px;
-      color: var(--rot); font-size: 20px; font-weight: 400; letter-spacing: .02em; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,.15); }
-    .stopknopf.go { color: var(--gruen); }
-    .reiter { flex: 1; display: flex; justify-content: center; gap: 6px; overflow-x: auto; }
-    .reiter button { background: none; border: 0; padding: 0 4px; display: flex; flex-direction: column; align-items: center; gap: 3px;
-      color: var(--leise); font: inherit; font-size: 12px; cursor: pointer; min-width: 66px; box-shadow: none; border-radius: 0; }
-    .reiter button:hover { background: none; }
-    .reiter button:hover .quad { background: var(--knopf2); }
-    .reiter button[aria-selected="true"]:hover .quad { background: #555; }
-    .reiter .quad { width: 46px; height: 42px; border-radius: 7px; background: var(--knopf); color: #111; display: grid; place-items: center;
-      box-shadow: inset 0 -2px 0 rgba(0,0,0,.12); }
-    .reiter button[aria-selected="true"] .quad { background: #555; color: #fff; }
-    .reiter button[aria-selected="true"] { color: #111; font-weight: 600; }
-    .statuszeile { max-width: 1000px; margin: 0 auto; padding: 0 14px 7px; }
-    .status { font-size: 12px; color: var(--leise); display: flex; align-items: center; gap: 7px; }
-    .status::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #9a9a9a; flex: none; }
+    body { margin: 0; font: 15px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text); background: var(--grund); -webkit-font-smoothing: antialiased; }
+    a { color: var(--rot); }
+    svg.ico { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+    /* Kopf */
+    .top { position: sticky; top: 0; z-index: 20; background: var(--weiss); border-bottom: 1px solid var(--linie); }
+    .top .innen { max-width: 1180px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 14px; }
+    .marke { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; white-space: nowrap; }
+    .marke i { width: 30px; height: 30px; border-radius: 8px; background: var(--rot); color: #fff; display: grid; place-items: center; font-style: normal; font-size: 13px; letter-spacing: .02em; }
+    .marke small { display: block; font-weight: 400; font-size: 12px; color: var(--leise); }
+    .status { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--leise); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #bbb; flex: none; }
     .status.ok::before { background: var(--gruen); }
-    .status.fehler::before { background: var(--rot); }
     .status.fehler { color: var(--rot); }
-    /* Inhalt */
-    main { max-width: 1000px; margin: 0 auto; padding: 14px 12px 96px; }
-    .seite { display: none; }
-    .seite.zeigen { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-items: start; }
-    .karte { background: var(--kachel); border: 1px solid var(--rand); border-radius: 8px; padding: 12px 14px 14px; }
-    .karte.breit { grid-column: 1 / -1; }
-    .karte h2 { margin: -12px -14px 12px; padding: 8px 14px; font-size: 14px; font-weight: 600; color: #333; background: #efefef;
-      border-bottom: 1px solid var(--rand); border-radius: 8px 8px 0 0; }
-    .klein { color: var(--leise); font-size: 13px; }
-    label { display: block; margin: 10px 0 4px; font-size: 13px; color: #444; }
-    input, select { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid #bdbdbd; border-radius: 6px; background: #fff; color: var(--text); }
-    input:focus, select:focus { outline: 2px solid var(--blau); outline-offset: -1px; }
-    input[type=checkbox] { width: 18px; height: 18px; margin: 0 10px 0 0; accent-color: var(--gruen); flex: none; }
-    .zeile { display: flex; gap: 8px; align-items: end; flex-wrap: wrap; }
-    .zeile > * { flex: 1; }
-    .zeile > button { flex: none; }
-    .haken { display: flex; align-items: center; margin: 7px 0; color: var(--text); }
-    button { font: inherit; font-size: 14px; padding: 8px 12px; border-radius: 6px; border: 1px solid #b3b3b3; background: #dcdcdc; color: #111; cursor: pointer; white-space: nowrap;
-      box-shadow: inset 0 -2px 0 rgba(0,0,0,.08); }
-    button:hover { background: #d0d0d0; }
+    .status.fehler::before { background: var(--rot); }
+    .aktionen { display: flex; gap: 8px; }
+
+    /* Knöpfe */
+    button { font: inherit; font-size: 14px; font-weight: 500; padding: 9px 14px; border-radius: 10px; border: 1px solid #d5d5d5; background: var(--weiss);
+      color: var(--text); cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 7px; transition: background .15s, border-color .15s; }
+    button:hover { background: #f3f3f3; border-color: #c4c4c4; }
     button:active { transform: translateY(1px); }
     button:disabled { opacity: .45; cursor: default; }
-    details summary { cursor: pointer; }
-    code { background: #f1f1f1; border: 1px solid #ddd; padding: 1px 6px; border-radius: 4px; }
-    .funktion { display: grid; grid-template-columns: 1fr 76px auto auto; gap: 8px; align-items: center; padding: 5px 0; border-bottom: 1px solid #eee; }
-    .funktion input { padding: 6px 8px; }
-    .funktion button { padding: 6px 10px; }
-    /* Jetzt läuft: Zeilen wie Gleisabschnitte – grün = läuft, rot = Störung, grau = aus */
-    .jetzt { display: grid; gap: 6px; }
-    .jz { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border: 1px solid #ddd; border-left: 6px solid #c8c8c8; border-radius: 6px; background: #fafafa; color: var(--leise); }
-    .jz.an { border-left-color: var(--gruen); background: #fff; color: var(--text); }
-    .jz.warn { border-left-color: var(--rot); background: #fff; color: var(--text); }
+    button.rot { background: var(--rot); border-color: var(--rot); color: #fff; font-weight: 600; }
+    button.rot:hover { background: var(--rot-dunkel); border-color: var(--rot-dunkel); }
+    button.leise-rot { color: var(--rot); }
+    /* STOP wie an der CS3: grau mit roter Schrift = Strom an (fährt), rot mit weißer Schrift = Stopp */
+    .stopknopf { min-width: 92px; height: 40px; font-size: 18px; font-weight: 500; letter-spacing: .03em; border-radius: 8px;
+      background: #5c5c5c; border-color: #5c5c5c; color: #ff2a3d; }
+    .stopknopf:hover { background: #4d4d4d; border-color: #4d4d4d; }
+    .stopknopf.gestoppt { background: var(--rot); border-color: var(--rot); color: #fff; }
+    .stopknopf.gestoppt:hover { background: var(--rot-dunkel); border-color: var(--rot-dunkel); }
+    button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid rgba(214,0,28,.25); outline-offset: 1px; }
+
+    /* Aufbau */
+    .rahmen { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 220px 1fr; gap: 28px; padding: 24px 20px 60px; }
+    .nav { position: sticky; top: 76px; align-self: start; display: flex; flex-direction: column; gap: 2px; }
+    .nav button { justify-content: flex-start; border: 0; background: none; padding: 10px 12px; border-radius: 10px; color: #3a3d42; font-weight: 500; text-align: left; }
+    .nav button:hover { background: #ebebea; }
+    .nav button[aria-selected="true"] { background: var(--weiss); color: var(--rot); box-shadow: var(--schatten); font-weight: 600; }
+    .nav button[aria-selected="true"]::after { content: ""; margin-left: auto; width: 6px; height: 6px; border-radius: 50%; background: var(--rot); }
+    main { min-width: 0; }
+    .seite { display: none; }
+    .seite.zeigen { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); align-items: start; }
+    .seitenkopf { grid-column: 1 / -1; margin: 0 0 2px; }
+    .seitenkopf h1 { margin: 0; font-size: 24px; letter-spacing: -.01em; }
+    .seitenkopf p { margin: 4px 0 0; color: var(--leise); }
+
+    /* Karten */
+    .karte { background: var(--weiss); border: 1px solid var(--linie); border-radius: var(--radius); padding: 18px 20px 20px; box-shadow: var(--schatten); }
+    .karte.breit { grid-column: 1 / -1; }
+    .karte h2 { margin: 0 0 4px; font-size: 16px; font-weight: 650; }
+    .karte h2 + .klein, .karte h2 + p { margin-top: 0; }
+    .klein { color: var(--leise); font-size: 13px; margin: 6px 0 10px; }
+    label { display: block; margin: 14px 0 6px; font-size: 13px; font-weight: 600; color: #34373b; }
+    input, select { width: 100%; font: inherit; padding: 10px 12px; border: 1px solid #d5d5d5; border-radius: 10px; background: var(--weiss); color: var(--text); }
+    input:hover, select:hover { border-color: #bdbdbd; }
+    .zeile { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; margin-top: 10px; }
+    .zeile > * { flex: 1; }
+    .zeile > button { flex: none; }
+    details { margin-top: 12px; } details summary { cursor: pointer; color: var(--leise); font-size: 13px; }
+    code { font-size: 12px; background: #f3f3f3; padding: 2px 7px; border-radius: 6px; }
+
+    /* Schalter statt Häkchen */
+    .haken { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; padding: 10px 0; font-weight: 500; font-size: 14px;
+      border-bottom: 1px solid #f0f0f0; cursor: pointer; }
+    .haken:last-child { border-bottom: 0; }
+    input[type=checkbox] { order: 2; appearance: none; -webkit-appearance: none; width: 42px; height: 24px; padding: 0; margin: 0; border: 0; border-radius: 12px;
+      background: #d2d2d2; position: relative; cursor: pointer; flex: none; transition: background .2s; }
+    input[type=checkbox]::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff;
+      box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s; }
+    input[type=checkbox]:checked { background: var(--rot); }
+    input[type=checkbox]:checked::after { transform: translateX(18px); }
+
+    /* Funktionen der Lok */
+    .funktion { display: grid; grid-template-columns: 1fr 70px auto auto; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid #f0f0f0; }
+    .funktion span { font-size: 14px; }
+    .funktion input { padding: 7px 9px; text-align: center; }
+    .funktion button { padding: 6px 10px; font-size: 13px; }
+
+    /* Jetzt läuft */
+    .jetzt { display: grid; gap: 8px; }
+    .jz { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 12px; background: #f7f7f6; color: var(--leise); }
+    .jz svg.ico { width: 22px; height: 22px; color: #9a9da2; }
+    .jz.an { background: var(--gruen-hell); color: var(--text); }
+    .jz.an svg.ico { color: var(--gruen); }
+    .jz.warn { background: var(--rot-hell); color: var(--text); }
+    .jz.warn svg.ico { color: var(--rot); }
     .jz .was { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-    .jz .wie { font-size: 13px; color: var(--leise); }
-    .jz button { padding: 5px 10px; font-size: 13px; }
+    .jz .was b { font-weight: 600; color: var(--text); font-size: 14px; }
+    .jz .wie { font-size: 13px; }
+    .jz button { padding: 6px 12px; font-size: 13px; }
     .jz:not(.an) button { display: none; }
-    .jz .balken { height: 5px; background: #ddd; border-radius: 3px; margin-top: 5px; overflow: hidden; display: none; }
+    .jz .balken { height: 4px; background: rgba(0,0,0,.08); border-radius: 2px; margin-top: 7px; overflow: hidden; display: none; }
     .jz.an .balken { display: block; }
     .jz .balken i { display: block; height: 100%; width: 0; background: var(--gruen); transition: width 1s linear; }
-    /* Kacheln wie das Keyboard der CS3 */
-    .kacheln { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
-    .kacheln button { background: #fff; border: 1px solid #cfcfcf; box-shadow: 0 1px 2px rgba(0,0,0,.12); padding: 12px 8px 8px;
-      display: flex; flex-direction: column; align-items: center; gap: 6px; white-space: normal; text-align: center; font-size: 13px; }
-    .kacheln button:hover { background: #f5f5f5; }
-    .kacheln button svg.ico { width: 30px; height: 30px; color: #333; }
-    .schilder { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
-    .schilder > div { border: 1px solid #ddd; border-radius: 6px; padding: 8px 12px; background: #fafafa; }
-    .schilder b { display: block; margin-bottom: 2px; }
-    #hueLampen, #hpGeraete, #mGeraete { max-height: 280px; overflow: auto; margin-top: 6px; }
-    /* Fußleiste */
-    .leiste { position: fixed; left: 0; right: 0; bottom: 0; background: var(--leiste); border-top: 1px solid #bdbdbd; z-index: 5; }
-    .leiste .innen { max-width: 1000px; margin: 0 auto; display: flex; gap: 10px; padding: 8px 12px; }
-    .leiste button { padding: 12px 16px; font-size: 15px; display: flex; align-items: center; gap: 8px; }
-    .leiste .tonaus { background: #fff; color: var(--rot); border-color: #cfcfcf; }
-    .leiste .tonaus svg.ico { width: 20px; height: 20px; }
-    .leiste .haupt { flex: 1; justify-content: center; background: var(--gruen); border-color: #2f8a2b; color: #fff; font-weight: 600; }
-    .leiste .haupt:hover { background: #33952f; }
-    button.haupt.gespeichert { background: #1f6f1c; }
-    .meldung { position: fixed; left: 50%; bottom: 72px; transform: translate(-50%, 20px); max-width: min(92vw, 560px);
-      padding: 9px 14px; border-radius: 6px; background: #333; color: #fff; font-size: 14px; line-height: 1.35;
-      box-shadow: 0 4px 14px rgba(0,0,0,.3); opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; z-index: 10; }
+
+    /* Schnell */
+    .kacheln { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+    .kacheln button { flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px; border-radius: 12px; white-space: normal; text-align: left; font-size: 14px; }
+    .kacheln button svg.ico { width: 22px; height: 22px; color: var(--rot); }
+
+    /* Schilder */
+    .schilder { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+    .schilder > div { border: 1px solid var(--linie); border-radius: 12px; padding: 12px 14px 4px; }
+    .schilder b { display: block; font-size: 14px; margin-bottom: 2px; }
+    #hueLampen, #hpGeraete, #mGeraete { max-height: 300px; overflow: auto; margin-top: 8px; padding-right: 4px; }
+
+    /* Rückmeldung */
+    #speichern { display: none; }
+    .meldung { position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 16px); max-width: min(92vw, 520px); z-index: 30;
+      padding: 11px 16px; border-radius: 12px; background: #1b1b1b; color: #fff; font-size: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.2);
+      opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
     .meldung.zeigen { opacity: 1; transform: translate(-50%, 0); }
     .meldung.fehler { background: var(--rot); }
-    @media (max-width: 640px) {
-      .kopf .innen { flex-wrap: wrap; justify-content: space-between; }
-      .reiter { order: 3; flex-basis: 100%; justify-content: space-between; }
-      .reiter button { min-width: 0; flex: 1; font-size: 11px; }
-      .reiter .quad { width: 42px; height: 38px; }
+    .gespeichert-hinweis { font-size: 12px; color: var(--leise); }
+
+    @media (max-width: 860px) {
+      .top .innen { flex-wrap: wrap; padding: 10px 14px; gap: 8px 12px; }
+      .status { order: 3; flex-basis: 100%; }
+      .aktionen button span { display: none; }
+      .rahmen { grid-template-columns: 1fr; gap: 14px; padding: 12px 12px 40px; }
+      .nav { position: sticky; top: 98px; z-index: 10; flex-direction: row; overflow-x: auto; gap: 6px; padding: 6px 0; background: var(--grund); }
+      .nav button { flex: none; padding: 8px 12px; background: var(--weiss); border: 1px solid var(--linie); }
+      .nav button[aria-selected="true"] { background: var(--rot); color: #fff; border-color: var(--rot); }
+      .nav button[aria-selected="true"]::after { display: none; }
+      .seite.zeigen { grid-template-columns: 1fr; }
+      .seitenkopf h1 { font-size: 20px; }
     }
   </style>
 </head>
@@ -129,24 +167,29 @@
   <symbol id="i-regler" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 12l4-4"/><path d="M12 4v2M20 12h-2M4 12h2"/></symbol>
   <symbol id="i-qr" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3M21 14v7h-4M14 18v3"/></symbol>
 </svg>
-<header class="kopf">
+<header class="top">
   <div class="innen">
-    <button type="button" class="stopknopf" data-test="strom_aus" title="Nothalt: Gleisstrom aus">STOP</button>
-    <nav class="reiter" role="tablist">
-      <button type="button" role="tab" data-seite="uebersicht"><span class="quad"><svg class="ico"><use href="#i-dash"/></svg></span>Übersicht</button>
-      <button type="button" role="tab" data-seite="fahrten"><span class="quad"><svg class="ico"><use href="#i-weg"/></svg></span>Fahrten</button>
-      <button type="button" role="tab" data-seite="lok"><span class="quad"><svg class="ico"><use href="#i-lok"/></svg></span>Lok</button>
-      <button type="button" role="tab" data-seite="raum"><span class="quad"><svg class="ico"><use href="#i-licht"/></svg></span>Licht &amp; Ton</button>
-      <button type="button" role="tab" data-seite="system"><span class="quad"><svg class="ico"><use href="#i-werkzeug"/></svg></span>System</button>
-    </nav>
-    <button type="button" class="stopknopf go" data-test="strom_an" title="Gleisstrom an">GO</button>
+    <div class="marke"><i>CE</i><div>Christbaum-Express<small>Einrichtung</small></div></div>
+    <div id="verbindung" class="status">Verbindung wird geprüft …</div>
+    <div class="aktionen">
+      <button type="button" id="tonaus" class="leise-rot" title="Sofort Ruhe: Lied, HomePod, Lokgeräusche, Handys – der Zug fährt weiter"><svg class="ico"><use href="#i-stumm"/></svg><span>Alles stumm</span></button>
+      <button type="button" id="stopknopf" class="stopknopf" title="Gleisstrom aus/ein – wie die STOP-Taste der CS3">STOP</button>
+    </div>
   </div>
-  <div class="statuszeile"><div id="verbindung" class="status">Verbindung wird geprüft …</div></div>
 </header>
+<div class="rahmen">
+  <nav class="nav reiter" role="tablist" aria-label="Bereiche">
+    <button type="button" role="tab" data-seite="uebersicht"><svg class="ico"><use href="#i-dash"/></svg>Übersicht</button>
+    <button type="button" role="tab" data-seite="fahrten"><svg class="ico"><use href="#i-weg"/></svg>Fahrten</button>
+    <button type="button" role="tab" data-seite="lok"><svg class="ico"><use href="#i-lok"/></svg>Lok &amp; Zentrale</button>
+    <button type="button" role="tab" data-seite="raum"><svg class="ico"><use href="#i-licht"/></svg>Licht &amp; HomePod</button>
+    <button type="button" role="tab" data-seite="system"><svg class="ico"><use href="#i-werkzeug"/></svg>System</button>
+  </nav>
 
 <main>
   <!-- ÜBERSICHT -->
   <div class="seite" id="seite-uebersicht">
+    <header class="seitenkopf"><h1>Übersicht</h1><p>Was gerade läuft – und die wichtigsten Knöpfe.</p></header>
     <section class="karte breit">
       <h2>Jetzt läuft</h2>
       <div class="jetzt" id="jetzt" aria-live="polite">
@@ -159,7 +202,7 @@
       </div>
     </section>
     <section class="karte breit">
-      <h2>Schnell</h2>
+      <h2>Schnellzugriff</h2>
       <div class="kacheln">
         <button type="button" id="probefahrt"><svg class="ico"><use href="#i-start"/></svg>Probefahrt</button>
         <button type="button" data-test="alles_aus"><svg class="ico"><use href="#i-rauch"/></svg>Alle Geräusche und Rauch aus</button>
@@ -174,9 +217,10 @@
 
   <!-- FAHRTEN -->
   <div class="seite" id="seite-fahrten">
+    <header class="seitenkopf"><h1>Fahrten</h1><p>Welche Fahrten die Familie sieht, woher das Lied kommt und wie die Fahrt abläuft.</p></header>
     <section class="karte breit">
-      <h2>Schilder auf dem Handy</h2>
-      <p class="klein">Welche Fahrten die Familie sieht. Schilder mit Lied aus der CS3 bzw. über AirPlay erscheinen nur, wenn das Ereignis eingerichtet bzw. das Lied auf dem Mac vorhanden ist.</p>
+      <h2>Was die Familie sieht</h2>
+      <p class="klein">Jede Fahrt gibt es in bis zu drei Varianten. Ausgeschaltete erscheinen nicht auf dem Handy.</p>
     <div class="schilder">
       <div><b>Weihnachtsfahrt</b>
         <label class="haken"><input type="checkbox" data-karte="weihnachtsfahrt">Ton vom Gerät</label>
@@ -213,7 +257,8 @@
       <p class="klein">Lieder: Weihnachtsfahrt = public/musik, Kurze Runde = public/musik/kurz, Hintergrund = public/musik/hintergrund.</p>
     </section>
     <section class="karte breit">
-      <h2>Lied ausprobieren – mit Ton, erst speichern</h2>
+      <h2>Lied ausprobieren</h2>
+      <p class="klein">Spielt sofort mit Ton.</p>
     <div class="zeile" style="flex-wrap:wrap">
       <button type="button" data-test="cs3musik_an">Lied Weihnachtsfahrt an</button>
       <button type="button" data-test="cs3musik_kurz_an">Lied Kurze Runde an</button>
@@ -224,6 +269,7 @@
     </section>
     <section class="karte breit">
       <h2>Ablauf der Fahrt</h2>
+      <p class="klein">Gilt für „Probefahrt“ und als Vorgabe.</p>
     <label for="art">Art der Fahrt</label>
     <select id="art">
       <option value="weihnachtsfahrt">Weihnachtsfahrt – mit Anheizen, Stimmen und Betriebsende (ca. 4 Min.)</option>
@@ -261,11 +307,12 @@
 
   <!-- LOK -->
   <div class="seite" id="seite-lok">
+    <header class="seitenkopf"><h1>Lok &amp; Zentrale</h1><p>Verbindung zur Central Station, die Lok und ihre Funktionstasten.</p></header>
     <section class="karte">
       <h2>Central Station</h2>
       <label for="host">IP-Adresse der Central Station</label>
       <input id="host" inputmode="decimal" placeholder="192.168.5.124">
-      <p class="klein">Nach einem Wechsel der Zentrale: IP eintragen, speichern, dann „Loks holen“.</p>
+      <p class="klein">Nach einem Wechsel der Zentrale: neue IP eintragen, dann „Loks holen“.</p>
     </section>
     <section class="karte">
       <h2>Lok</h2>
@@ -301,6 +348,7 @@
 
   <!-- LICHT & TON -->
   <div class="seite" id="seite-raum">
+    <header class="seitenkopf"><h1>Licht &amp; HomePod</h1><p>Kerzenlicht mit Philips Hue und Geräusche aus dem HomePod.</p></header>
     <section class="karte">
       <h2>Lichtstimmung · Philips Hue</h2>
       <p class="klein">Ausgewählte Hue-Lampen begleiten die Fahrt: zur Abfahrt gedimmtes, warmes Kerzenlicht, während der Fahrt Kerzenflackern („Kerze“ = eingebauter Kerzeneffekt der Lampe), danach wieder genau wie vorher. Nur Lampen, die beim Start leuchten, machen mit. Apple Home bleibt unberührt.</p>
@@ -318,7 +366,7 @@
       <button type="button" id="hueLampenHolen">Lampen holen</button>
       <button type="button" id="hueProbe">Lichtstimmung ausprobieren (20 s)</button>
     </div>
-    <p class="klein">Lampen anhaken, dann unten <b>Speichern</b>.</p>
+    <p class="klein">Änderungen werden automatisch gespeichert.</p>
     </section>
     <section class="karte">
       <h2>HomePod · Geräuschkulisse</h2>
@@ -337,6 +385,7 @@
 
   <!-- SYSTEM -->
   <div class="seite" id="seite-system">
+    <header class="seitenkopf"><h1>System</h1><p>Neue Version holen und Hinweise.</p></header>
     <section class="karte">
       <h2>Neue Version</h2>
     <p class="klein">Holt die neueste Fassung von GitHub und startet den Server neu. Deine Einstellungen, Lieder, Bilder und Stimmen bleiben erhalten. Nicht während einer Fahrt.</p>
@@ -355,13 +404,9 @@
   </div>
 </main>
 
-<footer class="leiste">
-  <div class="innen">
-    <button type="button" id="tonaus" class="tonaus" title="Sofort Ruhe: HomePod, Lied, Lokgeräusche, Handys"><svg class="ico"><use href="#i-stumm"/></svg>Ton aus</button>
-    <button class="haupt" id="speichern" type="button">Speichern</button>
-  </div>
-  <div id="meldung" class="meldung" role="status" aria-live="polite"></div>
-</footer>
+</div>
+<button class="haupt" id="speichern" type="button">Speichern</button>
+<div id="meldung" class="meldung" role="status" aria-live="polite"></div>
 
 <script>
   // Reiter: der gewählte bleibt in der Adresse (#fahrten), damit ein Neuladen dort bleibt
