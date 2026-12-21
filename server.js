@@ -98,7 +98,7 @@ function startAbsagen() {
 }
 
 // ---- HTTP ---------------------------------------------------------------------
-const STAND = 'Weihnachtsfahrt 55 · 21.12.';
+const STAND = 'Weihnachtsfahrt 56 · 21.12.';
 
 const TYPEN = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -214,10 +214,14 @@ function datei(req, res, pfad) {
   if (rel === '/index.html') {
     try {
       let html = fs.readFileSync(path.join(OEFFENTLICH, 'index.html'), 'utf8');
-      html = html.replace(/<!-- nur-mit-cs3:(\w+) -->[\s\S]*?<!-- \/nur-mit-cs3 -->\s*/g,
-        (block, art) => (ablauf.musikEreignisFuer(art) ? block : ''));
-      // Kommt das Lied vom Mac, steht auf den Schildern „über die Stereoanlage“ statt „aus der Märklin CS3“
-      if ((einst.musik || {}).quelle === 'mac') html = html.replace(/aus der Märklin CS3/g, 'über die Stereoanlage');
+      // Schilder: in der Einrichtung ausgeblendete fallen weg; Schilder mit Lied aus der CS3 bzw. vom
+      // Mac nur, wenn das Ereignis eingerichtet bzw. das Lied auf dem Mac vorhanden ist.
+      const MIT_LIED = ['dialoge', 'kurzcs3', 'hintergrundcs3', 'weihnachtsmac', 'kurzmac', 'hintergrundmac'];
+      html = html.replace(/<!-- karte:(\w+) -->[\s\S]*?<!-- \/karte -->\s*/g, (block, art) => {
+        if ((einst.karten || {})[art] === false) return '';
+        if (MIT_LIED.includes(art) && !ablauf.musikEreignisFuer(art)) return '';
+        return block;
+      });
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
       return res.end(req.method === 'HEAD' ? undefined : html);
     } catch (e) { console.log('[index]', e.message); }
@@ -418,6 +422,7 @@ const server = http.createServer(async (req, res) => {
       else if (b.was === 'cs3musik_an') ablauf.cs3Musik(true, 'dialoge');
       else if (b.was === 'cs3musik_kurz_an') ablauf.cs3Musik(true, 'kurzcs3');
       else if (b.was === 'cs3musik_hintergrund_an') ablauf.cs3Musik(true, 'hintergrundcs3');
+      else if (b.was === 'macmusik_an') ablauf.cs3Musik(true, 'weihnachtsmac');
       else if (b.was === 'cs3musik_aus') ablauf.cs3Musik(false);
       else if (b.was === 'richtung') { cs3.richtung(uid, 3); ablauf.tempoJetzt = 0; }
       return json(res, 200, { ok: true });

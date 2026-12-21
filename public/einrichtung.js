@@ -76,7 +76,8 @@
     $('hueStatus').textContent = h.schluessel ? 'Gekoppelt ✓' : 'Noch nicht gekoppelt';
     hueLampenZeigen();
     const mu = einst.musik || {};
-    $('mQuelle').value = mu.quelle === 'mac' ? 'mac' : 'cs3';
+    const ka = einst.karten || {};
+    document.querySelectorAll('[data-karte]').forEach((i) => { i.checked = ka[i.dataset.karte] !== false; });
     $('mLaut').value = mu.lautstaerke || 50;
     mZeigen();
     const hp = einst.homepod || {};
@@ -145,7 +146,6 @@
   // ---------- Lied vom Mac (Kopfhörerausgang / AirPlay) ----------
   let mListe = [];
   function mZeigen() {
-    $('mMac').hidden = $('mQuelle').value !== 'mac';
     const gewaehlt = new Set(((einst.musik || {}).geraete || []));
     const liste = mListe.length ? mListe : [...gewaehlt].map((k) => { const [name, art] = k.split('|'); return { name, art }; });
     const box = $('mGeraete');
@@ -161,7 +161,6 @@
       box.appendChild(z);
     }
   }
-  $('mQuelle').addEventListener('change', mZeigen);
 
   // ---------- HomePods ----------
   let hpListe = [];
@@ -212,7 +211,9 @@
     for (const k of HAKEN) e.fahrt[k] = $(k).checked;
     e.hue = { ...(e.hue || {}), an: $('hueAn').checked, ip: $('hueIp').value.trim(),
       lampen: [...document.querySelectorAll('#hueLampen input[data-hue]')].filter((i) => i.checked).map((i) => i.dataset.hue) };
-    e.musik = { quelle: $('mQuelle').value, lautstaerke: Number($('mLaut').value) || 50,
+    e.karten = {};
+    document.querySelectorAll('[data-karte]').forEach((i) => { e.karten[i.dataset.karte] = i.checked; });
+    e.musik = { lautstaerke: Number($('mLaut').value) || 50,
       geraete: [...document.querySelectorAll('#mGeraete input[data-m]')].filter((i) => i.checked).map((i) => i.dataset.m) };
     e.homepod = { an: $('hpAn').checked, lautstaerke: Number($('hpLaut').value) || 25,
       geraete: [...document.querySelectorAll('#hpGeraete input[data-hp]')].filter((i) => i.checked).map((i) => i.dataset.hp) };

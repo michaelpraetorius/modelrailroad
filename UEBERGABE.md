@@ -1,4 +1,4 @@
-# Christbaum-Express – Übergabe für die Weiterentwicklung (Stand: Version 55)
+# Christbaum-Express – Übergabe für die Weiterentwicklung (Stand: Version 56)
 
 Diese Datei ist für alle, die am Projekt weiterarbeiten – Menschen wie KI-Assistenten.
 Lies sie ganz, dann `LIESMICH.md` (Bedienung und Einrichtung).
@@ -136,9 +136,11 @@ Ereignis bearbeiten → „Sound“ → USB → wav → Datei auf „CS3“ zieh
 - Einrichtung „Jetzt läuft“ (GET /api/status, alle 2 s): Fahrt, CS3-Lied, Lokgeräusche, Handys, Licht, HomePod.
   Notaus „🔇 Ton aus“ (POST /api/ton-aus) gilt bis zur nächsten Fahrt.
 
-- Lied-Quelle (Einstellung `musik.quelle`): `cs3` = Ereignisse der CS3; `mac` = Datei aus public/musik (Weihnachtsfahrt),
-  public/musik/kurz, public/musik/hintergrund. Nur „Mac mini|computer“ gewählt → afplay (Kopfhörerausgang, HomePod läuft
-  weiter); AirPlay-Lautsprecher → Musik-App (dann ohne Geräuschkulisse). Vor jedem CS3-Lied wird „Go“ gesendet.
+- Jede Fahrt in drei Varianten: Ton vom Gerät (weihnachtsfahrt, kurz, hintergrund), Lied aus der CS3 (dialoge, kurzcs3,
+  hintergrundcs3), Lied über AirPlay vom Mac (weihnachtsmac, kurzmac, hintergrundmac; Dateien in public/musik, …/kurz,
+  …/hintergrund). Ziel des Mac-Liedes: `musik.geraete` – nur „…|computer“ → afplay (Kopfhörerausgang, HomePod läuft
+  weiter), sonst Musik-App (dann ohne Geräuschkulisse). Sichtbarkeit der Schilder: `karten.<art> = false` blendet aus
+  (index.html: `<!-- karte:art -->`-Blöcke). Vor jedem CS3-Lied wird „Go“ gesendet.
 - Dez. 2026: Tonteil der CS3 nach Brummen/Knarzen über ein Audiokabel zur Stereoanlage ausgefallen – Audio nie direkt
   ohne Masse-Trennfilter verbinden.
 

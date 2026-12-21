@@ -34,6 +34,8 @@
     button.haupt.gespeichert { background: #2e7d32; border-color: #2e7d32; }
     .leiste button.tonaus { flex: 0 0 auto; background: #1f1f1f; border-color: #1f1f1f; color: #fff; font-weight: 700; }
     .jetzt { display: grid; gap: 8px; }
+    .schilder { display: grid; gap: 10px; }
+    .schilder > div { display: flex; flex-direction: column; gap: 2px; }
     .jz { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 12px; background: #f6f4ef; opacity: .6; }
     .jz.an { background: #eaf5ec; opacity: 1; }
     .jz.warn { background: #fdecea; opacity: 1; }
@@ -79,13 +81,9 @@
     <input id="musikEreignisKurz" inputmode="numeric" placeholder="z. B. 2">
     <label for="musikEreignisHintergrund">Ereignis für den Hintergrund mit Schnee und Wind aus der CS3 (Nummer, leer = dieses Schild gibt es nicht)</label>
     <input id="musikEreignisHintergrund" inputmode="numeric" placeholder="z. B. 3">
-    <label for="mQuelle">Woher kommt das Lied bei diesen Fahrten?</label>
-    <select id="mQuelle">
-      <option value="cs3">Aus der Märklin CS3 (Ereignisse oben)</option>
-      <option value="mac">Vom Mac mini – Kopfhörerausgang oder AirPlay</option>
-    </select>
     <div id="mMac">
-      <p class="klein">Wohin spielt der Mac das Lied? „Mac mini“ = Kopfhörerausgang bzw. eingebauter Lautsprecher (dann läuft der HomePod in der Küche weiter). Ein AirPlay-Lautsprecher belegt die Musik-App – dann pausiert die Geräuschkulisse für diese Fahrt.</p>
+      <h3>Lied „über AirPlay“ (vom Mac mini)</h3>
+      <p class="klein">Für die Schilder „Musik über AirPlay“. Wohin spielt der Mac das Lied? „Mac mini“ = Kopfhörerausgang bzw. eingebauter Lautsprecher (dann läuft der HomePod in der Küche weiter). Ein AirPlay-Lautsprecher belegt die Musik-App – dann pausiert die Geräuschkulisse für diese Fahrt.</p>
       <div id="mGeraete"></div>
       <label for="mLaut">Lautstärke des Liedes vom Mac (5–100)</label>
       <input id="mLaut" type="number" min="5" max="100" step="5">
@@ -96,6 +94,7 @@
       <button type="button" data-test="cs3musik_an">Lied Weihnachtsfahrt an</button>
       <button type="button" data-test="cs3musik_kurz_an">Lied Kurze Runde an</button>
       <button type="button" data-test="cs3musik_hintergrund_an">Schnee und Wind an</button>
+      <button type="button" data-test="macmusik_an">Lied über AirPlay an</button>
       <button type="button" data-test="cs3musik_aus">Lied aus</button>
     </div>
   </section>
@@ -187,6 +186,27 @@
       <button type="button" id="updateholen" disabled>Neue Version holen</button>
     </div>
     <ul id="updateliste" class="klein"></ul>
+  </section>
+
+  <h2>Schilder auf dem Handy</h2>
+  <section>
+    <p class="klein">Welche Fahrten die Familie auf dem Handy sieht. Schilder mit Lied aus der CS3 bzw. über AirPlay erscheinen nur, wenn das Ereignis eingerichtet bzw. das Lied auf dem Mac vorhanden ist.</p>
+    <div class="schilder">
+      <div><b>Weihnachtsfahrt</b>
+        <label class="haken"><input type="checkbox" data-karte="weihnachtsfahrt">Ton vom Gerät</label>
+        <label class="haken"><input type="checkbox" data-karte="dialoge">Lied aus der CS3 + Gerät</label>
+        <label class="haken"><input type="checkbox" data-karte="weihnachtsmac">Lied über AirPlay + Gerät</label></div>
+      <div><b>Kurze Runde</b>
+        <label class="haken"><input type="checkbox" data-karte="kurz">Ton vom Gerät</label>
+        <label class="haken"><input type="checkbox" data-karte="kurzcs3">Lied aus der CS3 + Gerät</label>
+        <label class="haken"><input type="checkbox" data-karte="kurzmac">Lied über AirPlay + Gerät</label></div>
+      <div><b>Hintergrund</b>
+        <label class="haken"><input type="checkbox" data-karte="hintergrund">ohne Ton</label>
+        <label class="haken"><input type="checkbox" data-karte="hintergrundcs3">Schnee und Wind aus der CS3</label>
+        <label class="haken"><input type="checkbox" data-karte="hintergrundmac">Schnee und Wind über AirPlay</label></div>
+      <div><b>Selbst fahren</b>
+        <label class="haken"><input type="checkbox" data-karte="manuell">anzeigen</label></div>
+    </div>
   </section>
 
   <h2>7 · Lichtstimmung (Philips Hue)</h2>
