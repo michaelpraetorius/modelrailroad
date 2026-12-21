@@ -21,7 +21,7 @@
       color: var(--text); background: var(--grund); -webkit-font-smoothing: antialiased; }
     a { color: var(--rot); }
     /* Piktogramme wie auf der CS3: schwarz gefüllt im dünnen quadratischen Rahmen */
-    svg.ico { width: 24px; height: 24px; padding: 2px; fill: #111; color: #111; stroke: none; border: 1.5px solid #111; border-radius: 2px; background: #fff; flex: none; }
+    svg.ico { width: 28px; height: 28px; padding: 2px; fill: #000; color: #000; stroke: none; border: 1px solid #000; border-radius: 1px; background: #fff; flex: none; }
     svg.ico .s, svg.ico [fill="none" stroke="currentColor"] { fill: none; stroke: #111; stroke-linecap: butt; stroke-linejoin: miter; }
 
     /* Kopf */
@@ -60,7 +60,7 @@
     .nav button { justify-content: flex-start; border: 0; background: none; padding: 11px 14px; font-size: 15px; border-radius: 10px; color: #3a3d42; font-weight: 500; text-align: left; }
     .nav button:hover { background: #ebebea; }
     .nav button[aria-selected="true"] { background: var(--weiss); color: var(--rot); box-shadow: var(--schatten); font-weight: 600; }
-    .nav button svg.ico { width: 26px; height: 26px; }
+    .nav button svg.ico { width: 32px; height: 32px; }
     .nav button[aria-selected="true"] svg.ico { fill: #fff; background: #111; }
     .nav button[aria-selected="true"] svg.ico [fill="#fff"] { fill: #111; }
     .nav button[aria-selected="true"]::after { content: ""; margin-left: auto; width: 6px; height: 6px; border-radius: 50%; background: var(--rot); }
@@ -115,7 +115,7 @@
     /* Jetzt läuft */
     .jetzt { display: grid; gap: 8px; }
     .jz { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 12px; background: #f7f7f6; color: var(--leise); }
-    .jz svg.ico { width: 30px; height: 30px; opacity: .45; }
+    .jz svg.ico { width: 36px; height: 36px; opacity: .4; }
     .jz.an { background: var(--gruen-hell); color: var(--text); }
     .jz.an svg.ico { opacity: 1; }
     .jz.warn { background: var(--rot-hell); color: var(--text); }
@@ -132,7 +132,7 @@
     /* Schnell */
     .kacheln { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
     .kacheln button { flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px; border-radius: 12px; white-space: normal; text-align: left; font-size: 14px; }
-    .kacheln button svg.ico { width: 34px; height: 34px; }
+    .kacheln button svg.ico { width: 42px; height: 42px; }
 
     /* Schilder */
     .schilder { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
@@ -169,12 +169,12 @@
   <symbol id="i-dash" viewBox="0 0 24 24"><path d="M2.5 17.5a9.5 9.5 0 0 1 19 0z"/><path d="M12 16.5l4.5-6" fill="none" stroke="currentColor" stroke="#fff" stroke-width="2.2"/><circle cx="12" cy="16.5" r="1.8" fill="#fff"/><path d="M5.5 12.5l1.3.8M12 8.6v1.6M18.5 12.5l-1.3.8" fill="none" stroke="currentColor" stroke="#fff" stroke-width="1.6"/></symbol>
   <symbol id="i-weg" viewBox="0 0 24 24"><path d="M2.5 19.5h6v-7.5a3.5 3.5 0 0 1 3.5-3.5h5.5" fill="none" stroke="currentColor" stroke-width="3.2"/><path d="M16.5 3.5l6 5-6 5z"/></symbol>
   <symbol id="i-lok" viewBox="0 0 24 24"><path d="M2 15.5V10h9.5V4.5h9V15.5z"/><rect x="4" y="5.5" width="3" height="4.5"/><rect x="13.5" y="6.5" width="5" height="3.5" fill="#fff"/><circle cx="5.5" cy="18.5" r="2.4"/><circle cx="11.5" cy="18.5" r="2.4"/><circle cx="17.5" cy="18.5" r="2.4"/></symbol>
-  <symbol id="i-licht" viewBox="0 0 24 24"><path d="M12 6.5a5 5 0 0 0-3 9v2.2h6v-2.2a5 5 0 0 0-3-9z"/><rect x="9.8" y="18.8" width="4.4" height="2.2"/><path d="M12 1.5v2.5M4.2 4.7l1.8 1.8M19.8 4.7l-1.8 1.8M1.5 11.5h2.5M20 11.5h2.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-licht" viewBox="0 0 24 24"><path d="M12 6.5a5 5 0 0 0-3 9v2.2h6v-2.2a5 5 0 0 0-3-9z"/><rect x="9.8" y="18.8" width="4.4" height="2.2"/><path d="M12 1.5v2.5M4.2 4.7l1.8 1.8M19.8 4.7l-1.8 1.8M1.5 11.5h2.5M20 11.5h2.5" fill="none" stroke="currentColor" stroke-width="2.6"/></symbol>
   <symbol id="i-werkzeug" viewBox="0 0 24 24"><path d="M20.8 6.2l-3.3 3.3-2.9-.6-.6-2.9 3.3-3.3a5.5 5.5 0 0 0-7 7L3.1 16.9a2.3 2.3 0 0 0 3.3 3.3l7.2-7.2a5.5 5.5 0 0 0 7.2-6.8z"/></symbol>
-  <symbol id="i-lied" viewBox="0 0 24 24"><path d="M2.5 9h4l5.5-4.5v15L6.5 15h-4z"/><path d="M15 8.5a5 5 0 0 1 0 7M17.8 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.2"/></symbol>
+  <symbol id="i-lied" viewBox="0 0 24 24"><path d="M2.5 9h4l5.5-4.5v15L6.5 15h-4z"/><path d="M15 8.5a5 5 0 0 1 0 7M17.8 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.6"/></symbol>
   <symbol id="i-dampf" viewBox="0 0 24 24"><path d="M6.5 12.5a3.2 3.2 0 0 1 .4-6.4 4.6 4.6 0 0 1 8.7-1.2 3.4 3.4 0 1 1 1.3 7.6z"/><rect x="9" y="14" width="5" height="7.5"/><rect x="7.5" y="13.5" width="8" height="1.8"/></symbol>
   <symbol id="i-handy" viewBox="0 0 24 24"><rect x="6.5" y="1.5" width="11" height="21" rx="2"/><rect x="8.2" y="4" width="7.6" height="13.5" fill="#fff"/><circle cx="12" cy="19.8" r="1.1" fill="#fff"/></symbol>
-  <symbol id="i-lautsprecher" viewBox="0 0 24 24"><rect x="8" y="5" width="8" height="14" rx="4"/><path d="M5 8.5a6 6 0 0 0 0 7M19 8.5a6 6 0 0 1 0 7M2.5 6a10 10 0 0 0 0 12M21.5 6a10 10 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-lautsprecher" viewBox="0 0 24 24"><rect x="8" y="5" width="8" height="14" rx="4"/><path d="M5 8.5a6 6 0 0 0 0 7M19 8.5a6 6 0 0 1 0 7M2.5 6a10 10 0 0 0 0 12M21.5 6a10 10 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.4"/></symbol>
   <symbol id="i-stumm" viewBox="0 0 24 24"><path d="M2.5 9h4l5.5-4.5v15L6.5 15h-4z"/><path d="M15.5 8.5l6 7M21.5 8.5l-6 7" fill="none" stroke="currentColor" stroke-width="2.4"/></symbol>
   <symbol id="i-start" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></symbol>
   <symbol id="i-rauch" viewBox="0 0 24 24"><path d="M6.5 12.5a3.2 3.2 0 0 1 .4-6.4 4.6 4.6 0 0 1 8.7-1.2 3.4 3.4 0 1 1 1.3 7.6z"/><rect x="9" y="14" width="5" height="7.5"/><path d="M3 3l18 18" fill="none" stroke="currentColor" stroke="#fff" stroke-width="4.5"/><path d="M3 3l18 18" fill="none" stroke="currentColor" stroke-width="2.2"/></symbol>
