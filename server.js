@@ -98,7 +98,7 @@ function startAbsagen() {
 }
 
 // ---- HTTP ---------------------------------------------------------------------
-const STAND = 'Weihnachtsfahrt 49 · 21.12.';
+const STAND = 'Weihnachtsfahrt 50 · 21.12.';
 
 const TYPEN = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -316,6 +316,7 @@ const server = http.createServer(async (req, res) => {
       const d = await koerper(req);
       return json(res, 200, ablauf.geraeusche(d.an));
     }
+    if (req.method === 'POST' && p === '/api/ton-aus') return json(res, 200, ablauf.tonNotaus());
     if (req.method === 'POST' && p === '/api/steuerung/ende') {
       return json(res, 200, { ok: await ablauf.beenden() });
     }

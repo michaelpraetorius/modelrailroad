@@ -32,6 +32,7 @@
     .leiste { position: sticky; bottom: 0; background: #f4f1ea; padding: 12px 0; display: flex; gap: 10px; }
     .leiste button { flex: 1; padding: 14px; transition: background .2s, border-color .2s; }
     button.haupt.gespeichert { background: #2e7d32; border-color: #2e7d32; }
+    .leiste button.tonaus { flex: 0 0 auto; background: #1f1f1f; border-color: #1f1f1f; color: #fff; font-weight: 700; }
     .meldung { position: fixed; left: 50%; bottom: 84px; transform: translate(-50%, 20px); max-width: min(92vw, 520px);
       padding: 10px 16px; border-radius: 12px; background: #1f3a2b; color: #fff; font-size: 15px; line-height: 1.35;
       box-shadow: 0 6px 20px rgba(0,0,0,.25); opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; z-index: 10; }
@@ -189,6 +190,7 @@
   </section>
 
   <div class="leiste">
+    <button type="button" id="tonaus" class="tonaus" title="Sofort Ruhe: HomePods, Lied aus der CS3, Lokgeräusche, Handys">🔇 Ton aus</button>
     <button class="haupt" id="speichern" type="button">Speichern</button>
     <div id="meldung" class="meldung" role="status" aria-live="polite"></div>
   </div>

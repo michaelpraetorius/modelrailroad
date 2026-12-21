@@ -229,6 +229,11 @@
     $('lokinfo').textContent = `Von Hand: UID 0x${uid.toString(16)} – noch speichern!`;
   });
 
+  $('tonaus').addEventListener('click', async () => {
+    try { await api('/api/ton-aus', {}); status('Ton aus – HomePods, CS3-Lied, Lokgeräusche und Handys sind still. Der Zug fährt weiter.', 'ok'); }
+    catch (e) { status(e.message, 'fehler'); }
+  });
+
   $('speichern').addEventListener('click', async () => {
     const b = $('speichern');
     b.disabled = true;

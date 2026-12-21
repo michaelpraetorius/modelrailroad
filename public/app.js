@@ -359,6 +359,8 @@
     if (!warLaufend && z.laeuft) tonAn();
     // Fahrt vorbei → aus. Zu Ende gefahren: ausklingen; angehalten: sofort Ruhe
     if (warLaufend && !z.laeuft) tonAus(letzterFortschritt > 0.9);
+    // Ton-Notaus mitten in der Fahrt → sofort Ruhe
+    if (z.laeuft && z.ton === false && (Musik.laeuft() || Winter.laeuft())) tonAus(false);
     letzterFortschritt = z.laeuft ? (z.fortschritt || 0) : 0;
     warLaufend = z.laeuft;
     zeigen();
@@ -369,7 +371,7 @@
     q.onmessage = (e) => { try { neuerZustand(JSON.parse(e.data)); } catch {} };
     // Stimmen von Lokführer und Heizer
     q.addEventListener('klang', (e) => {
-      try { Klaenge.spielen(JSON.parse(e.data).datei); } catch {}
+      try { const d = JSON.parse(e.data).datei; if (d === null || mitTon()) Klaenge.spielen(d); } catch {}
     });
     q.onerror = () => {
       const v = $('verbindung');
