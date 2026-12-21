@@ -1,4 +1,4 @@
-# Christbaum-Express – Übergabe für die Weiterentwicklung (Stand: Version 57)
+# Christbaum-Express – Übergabe für die Weiterentwicklung (Stand: Version 58)
 
 Diese Datei ist für alle, die am Projekt weiterarbeiten – Menschen wie KI-Assistenten.
 Lies sie ganz, dann `LIESMICH.md` (Bedienung und Einrichtung).

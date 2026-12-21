@@ -98,7 +98,7 @@
       z.className = 'haken';
       const i = document.createElement('input');
       i.type = 'checkbox'; i.dataset.hue = l.id; i.checked = gewaehlt.has(String(l.id));
-      z.append(i, ' ' + l.name + (l.erreichbar === false ? ' (nicht erreichbar)' : '') + (l.kerze ? ' 🕯️' : ''));
+      z.append(i, ' ' + l.name + (l.erreichbar === false ? ' (nicht erreichbar)' : '') + (l.kerze ? ' · Kerze' : ''));
       box.appendChild(z);
     }
   }
@@ -280,7 +280,7 @@
     zeile('jzHandy', s.handyTon, s.stumm ? `${hz} · stumm (Ton-Notaus)` : s.handyTon ? `${hz} · ${s.handyMusik ? 'Lied, Stimmen und Wind' : 'Stimmen und Wind'}` : `${hz} · still`);
     const l = s.licht;
     zeile('jzLicht', l.aktiv, !l.eingerichtet ? 'nicht eingerichtet' : l.aktiv
-      ? `Kerzenlicht: ${l.lampen.map((x) => x.name + (x.kerze ? ' 🕯️' : '')).join(', ') || '…'}` : 'bereit – startet mit der Fahrt');
+      ? `Kerzenlicht: ${l.lampen.map((x) => x.name + (x.kerze ? ' (Kerze)' : '')).join(', ') || '…'}` : 'bereit – startet mit der Fahrt');
     const h = s.homepod;
     zeile('jzHomepod', h.aktiv, !h.mac ? 'nur auf dem Mac' : !h.eingerichtet ? (h.an ? 'Geräusch-Dateien fehlen noch' : 'aus') : h.aktiv
       ? `${h.geraete.join(', ')}: ${h.jetzt || 'startet …'} (Lautstärke ${h.lautstaerke})` : `bereit – ${h.geraete.join(', ')}, bei Fahrten mit CS3-Ton`);

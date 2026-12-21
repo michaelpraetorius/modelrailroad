@@ -3,120 +3,145 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#16181c">
+  <meta name="theme-color" content="#d6d6d6">
   <title>Christbaum-Express – Einrichtung</title>
   <link rel="icon" href="icon.svg">
   <style>
-    /* Im Stil der Märklin Central Station 3: dunkle Flächen, helle Schrift, blaue Auswahl,
-       rote STOP- und grüne GO-Taste oben rechts, Reiter für die Bereiche. */
+    /* Im Stil der Märklin Central Station 3: hellgraue Flächen, weiße Kacheln, graue Symbolknöpfe
+       mit Beschriftung darunter, STOP rot in weißem Kasten, Gleisfarben Grün/Rot. Keine Emojis. */
     :root {
-      --grund: #16181c; --leiste: #0f1013; --karte: #23262c; --karte2: #2b2f36; --linie: #3a3f47;
-      --text: #e9ebee; --leise: #9aa1ab; --blau: #3d8fe0; --blau2: #2f74bb; --gruen: #2fa65a; --rot: #d7263d; --gelb: #f2c14e;
+      --grund: #e4e4e4; --leiste: #d6d6d6; --kachel: #ffffff; --rand: #c4c4c4; --knopf: #a3a3a3; --knopf2: #8c8c8c;
+      --text: #222; --leise: #6b6b6b; --gruen: #3aa635; --rot: #e2001a; --blau: #2f6fb5; --gelb: #fff3b0;
     }
     * { box-sizing: border-box; }
     html { background: var(--grund); }
-    body { margin: 0; font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--grund); color: var(--text); }
+    body { margin: 0; font: 15px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif; background: var(--grund); color: var(--text); }
     a { color: var(--blau); }
-    /* Kopfleiste */
-    .kopf { position: sticky; top: 0; z-index: 5; background: var(--leiste); border-bottom: 1px solid #000; }
-    .kopf .oben { max-width: 980px; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 10px 14px; }
-    .marke { font-weight: 700; letter-spacing: .02em; white-space: nowrap; }
-    .marke small { display: block; font-weight: 400; color: var(--leise); font-size: 12px; letter-spacing: 0; }
-    .status { flex: 1; min-width: 0; font-size: 13px; color: var(--leise); display: flex; align-items: center; gap: 8px; overflow: hidden; }
-    .status::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%; background: #666; }
-    .status.ok::before { background: var(--gruen); box-shadow: 0 0 8px var(--gruen); }
-    .status.fehler::before { background: var(--rot); box-shadow: 0 0 8px var(--rot); }
-    .status.fehler { color: #ff9aa6; }
-    .stopgo { display: flex; gap: 8px; }
-    .stopgo button { width: 64px; height: 40px; border-radius: 8px; border: 0; font-weight: 800; letter-spacing: .06em; color: #fff; cursor: pointer; }
-    .stopgo .stop { background: var(--rot); box-shadow: inset 0 -3px 0 rgba(0,0,0,.25); }
-    .stopgo .go { background: var(--gruen); box-shadow: inset 0 -3px 0 rgba(0,0,0,.25); }
-    /* Reiter */
-    .reiter { max-width: 980px; margin: 0 auto; display: flex; gap: 2px; padding: 0 8px; overflow-x: auto; }
-    .reiter button { flex: 1; min-width: 86px; background: transparent; border: 0; border-bottom: 3px solid transparent; color: var(--leise);
-      padding: 8px 6px 9px; font: inherit; font-size: 13px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
-    .reiter button span { font-size: 20px; line-height: 1; }
-    .reiter button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--blau); background: rgba(61,143,224,.08); }
+    svg.ico { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+    /* Kopfleiste wie die Symbolleiste der CS3 */
+    .kopf { position: sticky; top: 0; z-index: 5; background: var(--leiste); border-bottom: 1px solid #bdbdbd; }
+    .kopf .innen { max-width: 1000px; margin: 0 auto; display: flex; align-items: flex-start; gap: 10px; padding: 8px 12px 6px; }
+    .stopknopf { height: 46px; min-width: 70px; padding: 0 12px; background: #fff; border: 1px solid #cfcfcf; border-radius: 8px;
+      color: var(--rot); font-size: 20px; font-weight: 400; letter-spacing: .02em; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,.15); }
+    .stopknopf.go { color: var(--gruen); }
+    .reiter { flex: 1; display: flex; justify-content: center; gap: 6px; overflow-x: auto; }
+    .reiter button { background: none; border: 0; padding: 0 4px; display: flex; flex-direction: column; align-items: center; gap: 3px;
+      color: var(--leise); font: inherit; font-size: 12px; cursor: pointer; min-width: 66px; box-shadow: none; border-radius: 0; }
+    .reiter button:hover { background: none; }
+    .reiter button:hover .quad { background: var(--knopf2); }
+    .reiter button[aria-selected="true"]:hover .quad { background: #555; }
+    .reiter .quad { width: 46px; height: 42px; border-radius: 7px; background: var(--knopf); color: #111; display: grid; place-items: center;
+      box-shadow: inset 0 -2px 0 rgba(0,0,0,.12); }
+    .reiter button[aria-selected="true"] .quad { background: #555; color: #fff; }
+    .reiter button[aria-selected="true"] { color: #111; font-weight: 600; }
+    .statuszeile { max-width: 1000px; margin: 0 auto; padding: 0 14px 7px; }
+    .status { font-size: 12px; color: var(--leise); display: flex; align-items: center; gap: 7px; }
+    .status::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #9a9a9a; flex: none; }
+    .status.ok::before { background: var(--gruen); }
+    .status.fehler::before { background: var(--rot); }
+    .status.fehler { color: var(--rot); }
     /* Inhalt */
-    main { max-width: 980px; margin: 0 auto; padding: 16px 14px 96px; }
+    main { max-width: 1000px; margin: 0 auto; padding: 14px 12px 96px; }
     .seite { display: none; }
-    .seite.zeigen { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-items: start; }
-    .karte { background: var(--karte); border: 1px solid var(--linie); border-radius: 12px; padding: 14px 16px 16px; }
+    .seite.zeigen { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-items: start; }
+    .karte { background: var(--kachel); border: 1px solid var(--rand); border-radius: 8px; padding: 12px 14px 14px; }
     .karte.breit { grid-column: 1 / -1; }
-    .karte h2 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--leise); font-weight: 700; }
+    .karte h2 { margin: -12px -14px 12px; padding: 8px 14px; font-size: 14px; font-weight: 600; color: #333; background: #efefef;
+      border-bottom: 1px solid var(--rand); border-radius: 8px 8px 0 0; }
     .klein { color: var(--leise); font-size: 13px; }
-    label { display: block; margin: 10px 0 4px; font-weight: 600; font-size: 13px; color: #c9ced6; }
-    input, select { width: 100%; font: inherit; padding: 9px 11px; border: 1px solid var(--linie); border-radius: 8px; background: #1b1e23; color: var(--text); }
+    label { display: block; margin: 10px 0 4px; font-size: 13px; color: #444; }
+    input, select { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid #bdbdbd; border-radius: 6px; background: #fff; color: var(--text); }
     input:focus, select:focus { outline: 2px solid var(--blau); outline-offset: -1px; }
-    input[type=checkbox] { width: 18px; height: 18px; margin: 0 10px 0 0; accent-color: var(--blau); flex: none; }
-    .zeile { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; }
+    input[type=checkbox] { width: 18px; height: 18px; margin: 0 10px 0 0; accent-color: var(--gruen); flex: none; }
+    .zeile { display: flex; gap: 8px; align-items: end; flex-wrap: wrap; }
     .zeile > * { flex: 1; }
     .zeile > button { flex: none; }
-    .haken { display: flex; align-items: center; font-weight: 500; margin: 8px 0; color: var(--text); }
-    button { font: inherit; padding: 9px 13px; border-radius: 8px; border: 1px solid var(--linie); background: var(--karte2); color: var(--text); cursor: pointer; white-space: nowrap; }
-    button:hover { border-color: #566070; }
+    .haken { display: flex; align-items: center; margin: 7px 0; color: var(--text); }
+    button { font: inherit; font-size: 14px; padding: 8px 12px; border-radius: 6px; border: 1px solid #b3b3b3; background: #dcdcdc; color: #111; cursor: pointer; white-space: nowrap;
+      box-shadow: inset 0 -2px 0 rgba(0,0,0,.08); }
+    button:hover { background: #d0d0d0; }
     button:active { transform: translateY(1px); }
     button:disabled { opacity: .45; cursor: default; }
     details summary { cursor: pointer; }
-    code { background: #1b1e23; padding: 2px 6px; border-radius: 6px; }
-    .funktion { display: grid; grid-template-columns: 1fr 80px auto auto; gap: 8px; align-items: center; margin: 6px 0; }
-    .funktion span { font-weight: 600; }
-    .funktion input { padding: 7px 9px; }
-    .funktion button { padding: 7px 10px; }
-    /* Jetzt läuft */
-    .jetzt { display: grid; gap: 8px; }
-    .jz { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; background: #1d2025; border: 1px solid #2c3037; opacity: .55; }
-    .jz.an { opacity: 1; border-color: #2c6b43; background: linear-gradient(90deg, rgba(47,166,90,.16), #1d2025 60%); }
-    .jz.warn { opacity: 1; border-color: #7a2531; background: linear-gradient(90deg, rgba(215,38,61,.18), #1d2025 60%); }
-    .jz .sym { font-size: 22px; width: 28px; text-align: center; }
+    code { background: #f1f1f1; border: 1px solid #ddd; padding: 1px 6px; border-radius: 4px; }
+    .funktion { display: grid; grid-template-columns: 1fr 76px auto auto; gap: 8px; align-items: center; padding: 5px 0; border-bottom: 1px solid #eee; }
+    .funktion input { padding: 6px 8px; }
+    .funktion button { padding: 6px 10px; }
+    /* Jetzt läuft: Zeilen wie Gleisabschnitte – grün = läuft, rot = Störung, grau = aus */
+    .jetzt { display: grid; gap: 6px; }
+    .jz { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border: 1px solid #ddd; border-left: 6px solid #c8c8c8; border-radius: 6px; background: #fafafa; color: var(--leise); }
+    .jz.an { border-left-color: var(--gruen); background: #fff; color: var(--text); }
+    .jz.warn { border-left-color: var(--rot); background: #fff; color: var(--text); }
     .jz .was { flex: 1; display: flex; flex-direction: column; min-width: 0; }
     .jz .wie { font-size: 13px; color: var(--leise); }
-    .jz button { padding: 6px 12px; font-size: 13px; }
+    .jz button { padding: 5px 10px; font-size: 13px; }
     .jz:not(.an) button { display: none; }
-    .jz .balken { height: 4px; background: #33373e; border-radius: 2px; margin-top: 6px; overflow: hidden; display: none; }
+    .jz .balken { height: 5px; background: #ddd; border-radius: 3px; margin-top: 5px; overflow: hidden; display: none; }
     .jz.an .balken { display: block; }
     .jz .balken i { display: block; height: 100%; width: 0; background: var(--gruen); transition: width 1s linear; }
-    .kacheln { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
-    .kacheln button { padding: 14px 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; white-space: normal; text-align: center; }
-    .kacheln button span { font-size: 22px; }
-    .schilder { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
-    .schilder > div { background: #1d2025; border: 1px solid #2c3037; border-radius: 10px; padding: 10px 12px; }
+    /* Kacheln wie das Keyboard der CS3 */
+    .kacheln { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+    .kacheln button { background: #fff; border: 1px solid #cfcfcf; box-shadow: 0 1px 2px rgba(0,0,0,.12); padding: 12px 8px 8px;
+      display: flex; flex-direction: column; align-items: center; gap: 6px; white-space: normal; text-align: center; font-size: 13px; }
+    .kacheln button:hover { background: #f5f5f5; }
+    .kacheln button svg.ico { width: 30px; height: 30px; color: #333; }
+    .schilder { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+    .schilder > div { border: 1px solid #ddd; border-radius: 6px; padding: 8px 12px; background: #fafafa; }
     .schilder b { display: block; margin-bottom: 2px; }
     #hueLampen, #hpGeraete, #mGeraete { max-height: 280px; overflow: auto; margin-top: 6px; }
     /* Fußleiste */
-    .leiste { position: fixed; left: 0; right: 0; bottom: 0; background: var(--leiste); border-top: 1px solid #000; z-index: 5; }
-    .leiste .innen { max-width: 980px; margin: 0 auto; display: flex; gap: 10px; padding: 10px 14px; }
-    .leiste button { padding: 13px 16px; font-weight: 700; }
-    .leiste .tonaus { background: #30343b; }
-    .leiste .haupt { flex: 1; background: var(--blau); border-color: var(--blau); color: #fff; transition: background .2s, border-color .2s; }
-    .leiste .haupt:hover { background: var(--blau2); }
-    button.haupt.gespeichert { background: var(--gruen); border-color: var(--gruen); }
-    .meldung { position: fixed; left: 50%; bottom: 78px; transform: translate(-50%, 20px); max-width: min(92vw, 560px);
-      padding: 10px 16px; border-radius: 10px; background: #1f5135; color: #fff; font-size: 14px; line-height: 1.35;
-      box-shadow: 0 6px 20px rgba(0,0,0,.45); opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; z-index: 10; }
+    .leiste { position: fixed; left: 0; right: 0; bottom: 0; background: var(--leiste); border-top: 1px solid #bdbdbd; z-index: 5; }
+    .leiste .innen { max-width: 1000px; margin: 0 auto; display: flex; gap: 10px; padding: 8px 12px; }
+    .leiste button { padding: 12px 16px; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+    .leiste .tonaus { background: #fff; color: var(--rot); border-color: #cfcfcf; }
+    .leiste .tonaus svg.ico { width: 20px; height: 20px; }
+    .leiste .haupt { flex: 1; justify-content: center; background: var(--gruen); border-color: #2f8a2b; color: #fff; font-weight: 600; }
+    .leiste .haupt:hover { background: #33952f; }
+    button.haupt.gespeichert { background: #1f6f1c; }
+    .meldung { position: fixed; left: 50%; bottom: 72px; transform: translate(-50%, 20px); max-width: min(92vw, 560px);
+      padding: 9px 14px; border-radius: 6px; background: #333; color: #fff; font-size: 14px; line-height: 1.35;
+      box-shadow: 0 4px 14px rgba(0,0,0,.3); opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; z-index: 10; }
     .meldung.zeigen { opacity: 1; transform: translate(-50%, 0); }
-    .meldung.fehler { background: #8e1c2b; }
-    @media (max-width: 600px) { .kopf .oben { flex-wrap: wrap; } .marke { flex: 1; } .status { order: 3; flex-basis: 100%; }
-      .marke small { display: none; } .stopgo button { width: 56px; } .reiter button { min-width: 68px; font-size: 12px; } }
+    .meldung.fehler { background: var(--rot); }
+    @media (max-width: 640px) {
+      .kopf .innen { flex-wrap: wrap; justify-content: space-between; }
+      .reiter { order: 3; flex-basis: 100%; justify-content: space-between; }
+      .reiter button { min-width: 0; flex: 1; font-size: 11px; }
+      .reiter .quad { width: 42px; height: 38px; }
+    }
   </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-dash" viewBox="0 0 24 24"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/><circle cx="12" cy="16" r="1.4"/><path d="M4 20h16"/></symbol>
+  <symbol id="i-weg" viewBox="0 0 24 24"><path d="M3 19h5v-7a4 4 0 0 1 4-4h4V4h5"/><path d="M17 1.5l3 2.5-3 2.5"/></symbol>
+  <symbol id="i-lok" viewBox="0 0 24 24"><path d="M3 16V9h9v7"/><path d="M12 16V5h6v11"/><path d="M5 9V6h3v3"/><path d="M2 16h19"/><circle cx="6" cy="18.5" r="2"/><circle cx="12" cy="18.5" r="2"/><circle cx="18" cy="18.5" r="2"/></symbol>
+  <symbol id="i-licht" viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></symbol>
+  <symbol id="i-werkzeug" viewBox="0 0 24 24"><path d="M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.5-7.5a4 4 0 0 0-2-2z"/><path d="M14.5 6.5L17 4l3 3-2.5 2.5"/></symbol>
+  <symbol id="i-lied" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></symbol>
+  <symbol id="i-dampf" viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.5-8A5 5 0 0 1 16 8.5a3.5 3.5 0 0 1 1 6.9"/><path d="M7 18h10"/></symbol>
+  <symbol id="i-handy" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></symbol>
+  <symbol id="i-lautsprecher" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><circle cx="12" cy="14" r="3.5"/><circle cx="12" cy="6.5" r="1"/></symbol>
+  <symbol id="i-stumm" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></symbol>
+  <symbol id="i-start" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol>
+  <symbol id="i-rauch" viewBox="0 0 24 24"><path d="M7 15a3.5 3.5 0 0 1 0-7 4.5 4.5 0 0 1 8.5-1A3.5 3.5 0 0 1 17 14"/><path d="M3 3l18 18"/></symbol>
+  <symbol id="i-richtung" viewBox="0 0 24 24"><path d="M4 8h14l-3-3M20 16H6l3 3"/></symbol>
+  <symbol id="i-regler" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 12l4-4"/><path d="M12 4v2M20 12h-2M4 12h2"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3M21 14v7h-4M14 18v3"/></symbol>
+</svg>
 <header class="kopf">
-  <div class="oben">
-    <div class="marke">🎄 Christbaum-Express<small>Einrichtung</small></div>
-    <div id="verbindung" class="status">Verbindung wird geprüft …</div>
-    <div class="stopgo">
-      <button type="button" class="stop" data-test="strom_aus" title="Nothalt: Gleisstrom aus">STOP</button>
-      <button type="button" class="go" data-test="strom_an" title="Gleisstrom an">GO</button>
-    </div>
+  <div class="innen">
+    <button type="button" class="stopknopf" data-test="strom_aus" title="Nothalt: Gleisstrom aus">STOP</button>
+    <nav class="reiter" role="tablist">
+      <button type="button" role="tab" data-seite="uebersicht"><span class="quad"><svg class="ico"><use href="#i-dash"/></svg></span>Übersicht</button>
+      <button type="button" role="tab" data-seite="fahrten"><span class="quad"><svg class="ico"><use href="#i-weg"/></svg></span>Fahrten</button>
+      <button type="button" role="tab" data-seite="lok"><span class="quad"><svg class="ico"><use href="#i-lok"/></svg></span>Lok</button>
+      <button type="button" role="tab" data-seite="raum"><span class="quad"><svg class="ico"><use href="#i-licht"/></svg></span>Licht &amp; Ton</button>
+      <button type="button" role="tab" data-seite="system"><span class="quad"><svg class="ico"><use href="#i-werkzeug"/></svg></span>System</button>
+    </nav>
+    <button type="button" class="stopknopf go" data-test="strom_an" title="Gleisstrom an">GO</button>
   </div>
-  <nav class="reiter" role="tablist">
-    <button type="button" role="tab" data-seite="uebersicht"><span>🏠</span>Übersicht</button>
-    <button type="button" role="tab" data-seite="fahrten"><span>🎄</span>Fahrten</button>
-    <button type="button" role="tab" data-seite="lok"><span>🚂</span>Lok</button>
-    <button type="button" role="tab" data-seite="raum"><span>🕯️</span>Licht &amp; Ton</button>
-    <button type="button" role="tab" data-seite="system"><span>⚙️</span>System</button>
-  </nav>
+  <div class="statuszeile"><div id="verbindung" class="status">Verbindung wird geprüft …</div></div>
 </header>
 
 <main>
@@ -125,23 +150,23 @@
     <section class="karte breit">
       <h2>Jetzt läuft</h2>
       <div class="jetzt" id="jetzt" aria-live="polite">
-    <div class="jz" id="jzFahrt"><span class="sym">🚂</span><div class="was"><b>Fahrt</b><span class="wie">…</span><div class="balken"><i></i></div></div><button type="button" data-aus="fahrt">Anhalten</button></div>
-    <div class="jz" id="jzLied"><span class="sym">🎵</span><div class="was"><b>Lied (Stereoanlage)</b><span class="wie">…</span></div></div>
-    <div class="jz" id="jzLok"><span class="sym">💨</span><div class="was"><b>Lokgeräusche</b><span class="wie">…</span></div></div>
-    <div class="jz" id="jzHandy"><span class="sym">📱</span><div class="was"><b>Handys</b><span class="wie">…</span></div></div>
-    <div class="jz" id="jzLicht"><span class="sym">🕯️</span><div class="was"><b>Lichtstimmung</b><span class="wie">…</span></div><button type="button" data-aus="licht">Licht zurück</button></div>
-    <div class="jz" id="jzHomepod"><span class="sym">🔊</span><div class="was"><b>HomePod</b><span class="wie">…</span></div><button type="button" data-aus="homepod">Aus</button></div>
+    <div class="jz" id="jzFahrt"><svg class="ico"><use href="#i-lok"/></svg><div class="was"><b>Fahrt</b><span class="wie">…</span><div class="balken"><i></i></div></div><button type="button" data-aus="fahrt">Anhalten</button></div>
+    <div class="jz" id="jzLied"><svg class="ico"><use href="#i-lied"/></svg><div class="was"><b>Lied (Stereoanlage)</b><span class="wie">…</span></div></div>
+    <div class="jz" id="jzLok"><svg class="ico"><use href="#i-dampf"/></svg><div class="was"><b>Lokgeräusche</b><span class="wie">…</span></div></div>
+    <div class="jz" id="jzHandy"><svg class="ico"><use href="#i-handy"/></svg><div class="was"><b>Handys</b><span class="wie">…</span></div></div>
+    <div class="jz" id="jzLicht"><svg class="ico"><use href="#i-licht"/></svg><div class="was"><b>Lichtstimmung</b><span class="wie">…</span></div><button type="button" data-aus="licht">Licht zurück</button></div>
+    <div class="jz" id="jzHomepod"><svg class="ico"><use href="#i-lautsprecher"/></svg><div class="was"><b>HomePod</b><span class="wie">…</span></div><button type="button" data-aus="homepod">Aus</button></div>
       </div>
     </section>
     <section class="karte breit">
       <h2>Schnell</h2>
       <div class="kacheln">
-        <button type="button" id="probefahrt"><span>▶️</span>Probefahrt</button>
-        <button type="button" data-test="alles_aus"><span>🌫️</span>Alle Geräusche und Rauch aus</button>
-        <button type="button" data-test="richtung"><span>🔁</span>Richtung wechseln</button>
-        <button type="button" onclick="location.href='/steuerung'"><span>🎛️</span>Selbst fahren</button>
-        <button type="button" onclick="location.href='/'"><span>📱</span>Seite der Familie</button>
-        <button type="button" onclick="location.href='/qr'"><span>🔳</span>QR-Code</button>
+        <button type="button" id="probefahrt"><svg class="ico"><use href="#i-start"/></svg>Probefahrt</button>
+        <button type="button" data-test="alles_aus"><svg class="ico"><use href="#i-rauch"/></svg>Alle Geräusche und Rauch aus</button>
+        <button type="button" data-test="richtung"><svg class="ico"><use href="#i-richtung"/></svg>Richtung wechseln</button>
+        <button type="button" onclick="location.href='/steuerung'"><svg class="ico"><use href="#i-regler"/></svg>Selbst fahren</button>
+        <button type="button" onclick="location.href='/'"><svg class="ico"><use href="#i-handy"/></svg>Seite der Familie</button>
+        <button type="button" onclick="location.href='/qr'"><svg class="ico"><use href="#i-qr"/></svg>QR-Code</button>
       </div>
       <p class="klein">„Probefahrt“ startet genau das, was der rote Knopf auf dem Telefon startet (Art der Fahrt unter „Fahrten“). Steuerung fürs Handy: <code id="steueradresse">/steuerung</code></p>
     </section>
@@ -278,7 +303,7 @@
   <div class="seite" id="seite-raum">
     <section class="karte">
       <h2>Lichtstimmung · Philips Hue</h2>
-      <p class="klein">Ausgewählte Hue-Lampen begleiten die Fahrt: zur Abfahrt gedimmtes, warmes Kerzenlicht, während der Fahrt Kerzenflackern (🕯️ = eingebauter Kerzeneffekt), danach wieder genau wie vorher. Nur Lampen, die beim Start leuchten, machen mit. Apple Home bleibt unberührt.</p>
+      <p class="klein">Ausgewählte Hue-Lampen begleiten die Fahrt: zur Abfahrt gedimmtes, warmes Kerzenlicht, während der Fahrt Kerzenflackern („Kerze“ = eingebauter Kerzeneffekt der Lampe), danach wieder genau wie vorher. Nur Lampen, die beim Start leuchten, machen mit. Apple Home bleibt unberührt.</p>
     <label class="haken"><input type="checkbox" id="hueAn">Lichtstimmung an</label>
     <div class="zeile">
       <div><label for="hueIp">IP-Adresse der Hue Bridge</label><input id="hueIp" inputmode="decimal" placeholder="z. B. 192.168.5.20"></div>
@@ -332,7 +357,7 @@
 
 <footer class="leiste">
   <div class="innen">
-    <button type="button" id="tonaus" class="tonaus" title="Sofort Ruhe: HomePod, Lied, Lokgeräusche, Handys">🔇 Ton aus</button>
+    <button type="button" id="tonaus" class="tonaus" title="Sofort Ruhe: HomePod, Lied, Lokgeräusche, Handys"><svg class="ico"><use href="#i-stumm"/></svg>Ton aus</button>
     <button class="haupt" id="speichern" type="button">Speichern</button>
   </div>
   <div id="meldung" class="meldung" role="status" aria-live="polite"></div>
