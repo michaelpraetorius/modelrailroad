@@ -98,7 +98,7 @@ function startAbsagen() {
 }
 
 // ---- HTTP ---------------------------------------------------------------------
-const STAND = 'Weihnachtsfahrt 48 · 21.12.';
+const STAND = 'Weihnachtsfahrt 49 · 21.12.';
 
 const TYPEN = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -368,7 +368,10 @@ const server = http.createServer(async (req, res) => {
     }
     if (p === '/api/homepod/probe' && req.method === 'POST') {
       if (ablauf.laeuft || ablauf.manuell.aktiv) throw new Error('Während einer Fahrt laufen die HomePods schon');
-      if (!ablauf.homepods.bereit()) throw new Error('Erst HomePods anhaken, „HomePods an“ anhaken und speichern');
+      const hc = ablauf.homepods.cfg();
+      if (!hc.geraete.length) throw new Error('Erst HomePods anhaken und speichern');
+      if (!hc.an) throw new Error('Oben noch „HomePods an“ anhaken und speichern');
+      if (!ablauf.homepods.bereit()) throw new Error('Die Wind-Datei fehlt (public/klaenge/homepod-wind.m4a)');
       ablauf.homepods.start();
       setTimeout(() => { if (!ablauf.laeuft && !ablauf.manuell.aktiv) ablauf.homepods.ende(); }, 30000);
       return json(res, 200, { ok: true, sekunden: 30 });

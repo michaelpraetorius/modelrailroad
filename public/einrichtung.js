@@ -143,13 +143,15 @@
   function hpZeigen() {
     const box = $('hpGeraete');
     const gewaehlt = new Set(((einst.homepod || {}).geraete || []));
-    const liste = hpListe.length ? hpListe : [...gewaehlt].map((name) => ({ name }));
+    const liste = hpListe.length ? hpListe : [...gewaehlt].map((k) => { const [name, art] = k.split('|'); return { name, art }; });
     box.innerHTML = '';
     for (const g of liste) {
       const z = document.createElement('label');
       z.className = 'haken';
       const i = document.createElement('input');
-      i.type = 'checkbox'; i.dataset.hp = g.name; i.checked = gewaehlt.has(g.name);
+      const key = g.art ? `${g.name}|${g.art}` : g.name;
+      i.type = 'checkbox'; i.dataset.hp = key; i.checked = gewaehlt.has(key) || (!g.art ? false : gewaehlt.has(g.name));
+      i.addEventListener('change', () => { if (i.checked) $('hpAn').checked = true; }); // Häkchen bei einem Gerät = HomePods an
       z.append(i, ' ' + g.name + (g.art ? ` (${g.art})` : '') + (g.erreichbar === false ? ' – nicht erreichbar' : ''));
       box.appendChild(z);
     }
@@ -309,6 +311,7 @@
     fuellen();
     pruefen();
     if (einst.hue && einst.hue.schluessel) hueHolen(true); // Namen der Lampen zeigen
+    api('/api/homepod/geraete').then((r) => { if (r.mac) { hpListe = r.geraete.filter((g) => !/^computer$/i.test(g.art || '')); hpZeigen(); } }).catch(() => {});
   })();
   // volle Adresse der normalen Steuerung anzeigen
   fetch('/api/adressen').then((r) => r.json()).then((d) => {
