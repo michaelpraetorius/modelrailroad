@@ -14,13 +14,13 @@
   const ZAHLEN = ['langsam', 'gemuetlich', 'rundeSek', 'gemuetlichSek', 'hintergrundStunden', 'kurzTempo', 'hintergrundTempo'];
   const HAKEN = ['anheizen', 'betriebsende'];
 
-  function status(text, art) {
+  function status(text, art, nurOben) {
     const s = $('verbindung');
     s.textContent = text;
     s.className = 'status ' + (art || '');
     // Zusätzlich unten über dem Speichern-Knopf einblenden – oben sieht man es beim Scrollen nicht
     const m = $('meldung');
-    if (!m || !art) return;
+    if (!m || !art || nurOben) return;
     m.textContent = text;
     m.className = 'meldung zeigen' + (art === 'fehler' ? ' fehler' : '');
     clearTimeout(status.uhr);
@@ -264,8 +264,8 @@
   async function pruefen() {
     try {
       const z = await api('/api/zustand');
-      status(z.verbunden ? `Verbunden mit der Central Station (${einst.cs3.host}) ✓ · ${z.stand}` : `Keine Verbindung zur Central Station unter ${einst.cs3.host} · ${z.stand}`, z.verbunden ? 'ok' : 'fehler');
-    } catch { status('Server nicht erreichbar', 'fehler'); }
+      status(z.verbunden ? `Verbunden mit der Central Station (${einst.cs3.host}) ✓ · ${z.stand}` : `Keine Verbindung zur Central Station unter ${einst.cs3.host} · ${z.stand}`, z.verbunden ? 'ok' : 'fehler', true);
+    } catch { status('Server nicht erreichbar', 'fehler', true); }
   }
 
   (async () => {
