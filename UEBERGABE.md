@@ -1,4 +1,4 @@
-# Christbaum-Express – Übergabe für die Weiterentwicklung (Stand: Version 41)
+# Christbaum-Express – Übergabe für die Weiterentwicklung (Stand: Version 42)
 
 Diese Datei ist für alle, die am Projekt weiterarbeiten – Menschen wie KI-Assistenten.
 Lies sie ganz, dann `LIESMICH.md` (Bedienung und Einrichtung).
@@ -34,6 +34,7 @@ lib/weihnachtsfahrt.js Drehbücher: weihnachtsfahrt, kurzeRunde, stilleRunde, hi
 lib/einstellungen.js   Vorgaben + einstellungen.json
 lib/leiser.js          MP3 leiser machen über global_gain
 lib/update.js          neue Version von GitHub holen (Knopf in der Einrichtung)
+lib/hue.js             Lichtstimmung mit Philips Hue (lokale Hue-API v1, kein npm)
 public/index.html      Hauptseite mit Karussell (app.js, musik.js, kulisse.js)
 public/steuerung.*     eigene Seite /steuerung (Selbst fahren)
 public/einrichtung.*   Einrichtung /einrichtung (erreichbar über das Zahnrad)
@@ -52,6 +53,7 @@ installieren*.         Ersteinrichtung Mac bzw. Raspberry Pi
 | `POST /api/knopf/<id>` | Glocke, Pfiff (abgelehnt, solange beim Selbstfahren die Geräusche aus sind) |
 | `GET /api/zustand`, `GET /api/ereignisse` (SSE) | Zustand für alle Handys |
 | `GET/POST /api/update` | nach neuer Version suchen / holen und neu starten |
+| `GET /api/hue/suchen`, `POST /api/hue/koppeln {ip}`, `GET /api/hue/lampen`, `POST /api/hue/probe` | Hue Bridge finden, koppeln (Knopf auf der Bridge), Lampen, 20-s-Probe |
 
 `zustand()` liefert u. a. `laeuft, text, fortschritt, rest, ton, musik, art, cs3Musik, manuell{aktiv,stufe,phase,stufen,ton}`.
 - `ton === false` → Handys spielen gar nichts (Hintergrund, stille Runde)
@@ -116,6 +118,10 @@ Ereignis bearbeiten → „Sound“ → USB → wav → Datei auf „CS3“ zieh
 - Testen ohne Bahn: `tools/schein-cs3.js` (nachgebaute CS3).
 - Erst ohne Bahn testen, dann an der echten Anlage; Ton-Tests an der Anlage nur nach Absprache.
 - Repo ist öffentlich: keine Zugangsdaten, Links mit Signatur oder persönliche Daten einchecken.
+- Hue: Schlüssel und Bridge-IP stehen nur in `einstellungen.json`; die API gibt den Schlüssel nur maskiert
+  heraus. Licht-Fehler werden nur protokolliert und stoppen nie eine Fahrt. Höchstens eine Änderung
+  pro Sekunde je Lampe (Glimmen reihum alle 1,2 s). Vor der Fahrt wird der Zustand gemerkt und danach
+  in 3 s genau so zurückgesetzt (Farbe nach `colormode`, `on` zuletzt im selben Befehl).
 
 ## 5. Ideen für später
 

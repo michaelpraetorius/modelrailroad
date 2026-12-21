@@ -148,6 +148,26 @@
     <ul id="updateliste" class="klein"></ul>
   </section>
 
+  <h2>7 · Lichtstimmung (Philips Hue)</h2>
+  <section>
+    <p class="klein">Ausgewählte Hue-Lampen begleiten die Fahrt: zur Abfahrt warmes Kerzenlicht, während der Fahrt ein sanftes Glimmen, danach leuchten sie wieder genau wie vorher. Apple Home bleibt unberührt.</p>
+    <label class="haken"><input type="checkbox" id="hueAn">Lichtstimmung an</label>
+    <div class="zeile">
+      <div><label for="hueIp">IP-Adresse der Hue Bridge</label><input id="hueIp" inputmode="decimal" placeholder="z. B. 192.168.5.20"></div>
+      <button type="button" id="hueSuchen">Bridge suchen</button>
+    </div>
+    <div class="zeile" style="flex-wrap:wrap">
+      <button type="button" id="hueKoppeln">Hue verbinden</button>
+      <span id="hueStatus" class="klein"></span>
+    </div>
+    <div id="hueLampen"></div>
+    <div class="zeile" style="flex-wrap:wrap">
+      <button type="button" id="hueLampenHolen">Lampen holen</button>
+      <button type="button" id="hueProbe">Lichtstimmung ausprobieren (20 s)</button>
+    </div>
+    <p class="klein">Lampen anhaken, dann unten <b>Speichern</b>.</p>
+  </section>
+
   <div class="leiste">
     <button class="haupt" id="speichern" type="button">Speichern</button>
   </div>

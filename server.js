@@ -14,6 +14,7 @@ const { CS3, uidAus } = require('./lib/cs3');
 const { Ablauf } = require('./lib/ablauf');
 const E = require('./lib/einstellungen');
 const update = require('./lib/update');
+const hue = require('./lib/hue');
 
 let einst = E.laden();
 const PORT = Number(process.env.PORT) || einst.port || 8080;
@@ -96,7 +97,7 @@ function startAbsagen() {
 }
 
 // ---- HTTP ---------------------------------------------------------------------
-const STAND = 'Weihnachtsfahrt 41 · 16.12.';
+const STAND = 'Weihnachtsfahrt 42 · 21.12.';
 
 const TYPEN = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -323,14 +324,44 @@ const server = http.createServer(async (req, res) => {
     }
 
     // ---- Einrichtung ----
-    if (p === '/api/einstellungen' && req.method === 'GET') return json(res, 200, einst);
+    // Den Hue-Schlüssel nie an Handys ausliefern (jeder im WLAN kann diese Seite öffnen)
+    const HUE_MASKE = '••• gekoppelt •••';
+    const ohneSchluessel = (e) => ({ ...e, hue: { ...e.hue, schluessel: e.hue && e.hue.schluessel ? HUE_MASKE : '' } });
+    if (p === '/api/einstellungen' && req.method === 'GET') return json(res, 200, ohneSchluessel(einst));
     if (p === '/api/einstellungen' && req.method === 'POST') {
       const neu = await koerper(req);
+      if (neu.hue && (neu.hue.schluessel === HUE_MASKE || neu.hue.schluessel === undefined)) neu.hue.schluessel = einst.hue.schluessel;
       einst = E.mischen(E.VORGABEN, neu);
       E.speichern(einst);
       cs3.setzeHost(einst.cs3.host);
       verteilen();
-      return json(res, 200, einst);
+      return json(res, 200, ohneSchluessel(einst));
+    }
+    // ---- Philips Hue (Einrichtung, Abschnitt 7) ----
+    if (p === '/api/hue/suchen') return json(res, 200, { bridges: await hue.suchen() });
+    if (p === '/api/hue/koppeln' && req.method === 'POST') {
+      const d = await koerper(req);
+      const ip = String(d.ip || '').trim();
+      if (!ip) throw new Error('Erst die IP-Adresse der Bridge eintragen oder „Bridge suchen“');
+      const r = await hue.koppeln(ip);
+      if (r.schluessel) {
+        einst = E.mischen(E.VORGABEN, { ...einst, hue: { ...einst.hue, ip, schluessel: r.schluessel } });
+        E.speichern(einst);
+        console.log('[hue] gekoppelt mit', ip);
+        return json(res, 200, { gekoppelt: true });
+      }
+      return json(res, 200, { warten: true });
+    }
+    if (p === '/api/hue/lampen') {
+      if (!einst.hue.ip || !einst.hue.schluessel) throw new Error('Erst „Hue verbinden“');
+      return json(res, 200, { lampen: await hue.lampen(einst.hue.ip, einst.hue.schluessel) });
+    }
+    if (p === '/api/hue/probe' && req.method === 'POST') {
+      if (ablauf.laeuft || ablauf.manuell.aktiv) throw new Error('Während einer Fahrt läuft die Lichtstimmung schon');
+      if (!ablauf.licht.bereit()) throw new Error('Erst Hue verbinden, Lampen wählen, „Lichtstimmung“ anhaken und speichern');
+      ablauf.licht.start();
+      setTimeout(() => { if (!ablauf.laeuft && !ablauf.manuell.aktiv) ablauf.licht.ende(); }, 20000);
+      return json(res, 200, { ok: true, sekunden: 20 });
     }
     // ---- Neue Version von GitHub (Knopf in der Einrichtung) ----
     if (p === '/api/update' && req.method === 'GET') return json(res, 200, { stand: STAND, ...(await update.pruefen()) });

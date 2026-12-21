@@ -63,7 +63,69 @@
     $('lokinfo').textContent = einst.lok.uid !== null && einst.lok.uid !== undefined
       ? `Gespeichert: ${einst.lok.name || 'Lok'} (UID 0x${Number(einst.lok.uid).toString(16)})` : 'Noch keine Lok gespeichert.';
     funktionenBauen();
+    const h = einst.hue || {};
+    $('hueAn').checked = !!h.an;
+    $('hueIp').value = h.ip || '';
+    $('hueStatus').textContent = h.schluessel ? 'Gekoppelt ✓' : 'Noch nicht gekoppelt';
+    hueLampenZeigen();
   }
+
+  // ---------- Philips Hue ----------
+  let hueLampen = []; // [{id, name, typ, erreichbar}] von der Bridge
+  function hueLampenZeigen() {
+    const box = $('hueLampen');
+    const gewaehlt = new Set(((einst.hue || {}).lampen || []).map(String));
+    box.innerHTML = '';
+    const liste = hueLampen.length ? hueLampen : [...gewaehlt].map((id) => ({ id, name: 'Lampe ' + id }));
+    for (const l of liste) {
+      const z = document.createElement('label');
+      z.className = 'haken';
+      const i = document.createElement('input');
+      i.type = 'checkbox'; i.dataset.hue = l.id; i.checked = gewaehlt.has(String(l.id));
+      z.append(i, ' ' + l.name + (l.erreichbar === false ? ' (nicht erreichbar)' : ''));
+      box.appendChild(z);
+    }
+  }
+  async function hueHolen(still) {
+    try {
+      hueLampen = (await api('/api/hue/lampen')).lampen;
+      hueLampenZeigen();
+      if (!still) status(`${hueLampen.length} Hue-Lampen gefunden – anhaken und speichern`, 'ok');
+    } catch (e) { if (!still) status(e.message, 'fehler'); }
+  }
+  $('hueLampenHolen').addEventListener('click', () => hueHolen(false));
+  $('hueSuchen').addEventListener('click', async () => {
+    try {
+      const { bridges } = await api('/api/hue/suchen');
+      if (!bridges.length) return status('Keine Bridge gefunden – IP-Adresse bitte von Hand eintragen (steht in der Hue-App unter Einstellungen → Bridges)', 'fehler');
+      $('hueIp').value = bridges[0].ip;
+      status(`Bridge gefunden: ${bridges[0].ip}` + (bridges.length > 1 ? ` (insgesamt ${bridges.length})` : ''), 'ok');
+    } catch (e) { status(e.message, 'fehler'); }
+  });
+  $('hueKoppeln').addEventListener('click', async () => {
+    const b = $('hueKoppeln');
+    b.disabled = true;
+    try {
+      for (let i = 0; i < 20; i++) { // 20 × 2 s = 40 s Zeit für den Knopf
+        const r = await api('/api/hue/koppeln', { ip: $('hueIp').value.trim() });
+        if (r.gekoppelt) {
+          einst = await api('/api/einstellungen');
+          $('hueStatus').textContent = 'Gekoppelt ✓';
+          status('Mit der Hue Bridge verbunden ✓ – jetzt Lampen anhaken und speichern', 'ok');
+          await hueHolen(true);
+          return;
+        }
+        $('hueStatus').textContent = `Jetzt den runden Knopf auf der Hue Bridge drücken … (${40 - i * 2} s)`;
+        await new Promise((ok) => setTimeout(ok, 2000));
+      }
+      $('hueStatus').textContent = 'Kein Knopfdruck erkannt – noch einmal „Hue verbinden“';
+    } catch (e) { status(e.message, 'fehler'); $('hueStatus').textContent = ''; }
+    finally { b.disabled = false; }
+  });
+  $('hueProbe').addEventListener('click', async () => {
+    try { await api('/api/hue/probe', {}); status('Lichtstimmung läuft 20 Sekunden, dann ist alles wie vorher', 'ok'); }
+    catch (e) { status(e.message, 'fehler'); }
+  });
 
   function einsammeln() {
     const e = structuredClone(einst);
@@ -80,6 +142,8 @@
     e.fahrt.richtung = $('richtung').value;
     e.fahrt.art = $('art').value;
     for (const k of HAKEN) e.fahrt[k] = $(k).checked;
+    e.hue = { ...(e.hue || {}), an: $('hueAn').checked, ip: $('hueIp').value.trim(),
+      lampen: [...document.querySelectorAll('#hueLampen input[data-hue]')].filter((i) => i.checked).map((i) => i.dataset.hue) };
     return e;
   }
 
@@ -189,6 +253,7 @@
     einst = await api('/api/einstellungen');
     fuellen();
     pruefen();
+    if (einst.hue && einst.hue.schluessel) hueHolen(true); // Namen der Lampen zeigen
   })();
   // volle Adresse der normalen Steuerung anzeigen
   fetch('/api/adressen').then((r) => r.json()).then((d) => {

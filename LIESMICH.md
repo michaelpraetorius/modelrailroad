@@ -98,6 +98,15 @@ wieder angehalten. Die Handys spielen dabei nur Stimmen und Wind.
   `afconvert -f WAVE -d LEI16@44100 -c 2 lied.mp3 ~/Desktop/christbaum.wav`
   Import nur am Gerät: Ereignis bearbeiten → „Sound“ → USB → wav → Datei auf „CS3“ ziehen.
 
+## Lichtstimmung mit Philips Hue
+
+In der Einrichtung unter **7 · Lichtstimmung**: „Bridge suchen“ (oder die IP aus der Hue-App eintragen),
+„Hue verbinden“ und innerhalb von 40 Sekunden den runden Knopf auf der Bridge drücken. Dann
+„Lampen holen“, die gewünschten Lampen anhaken, „Lichtstimmung an“ anhaken und **Speichern**.
+Bei jeder Fahrt werden diese Lampen in 5 Sekunden zu warmem Kerzenlicht gedimmt und glimmen sanft;
+bei Ankunft, Anhalten oder „Fahrt beenden“ leuchten sie in 3 Sekunden wieder genau wie vorher.
+Apple Home bleibt unberührt. Ist die Bridge nicht erreichbar, fährt der Zug trotzdem.
+
 ## Technik
 
 - Reines Node.js, **keine weiteren Abhängigkeiten**, kein `npm install`.
