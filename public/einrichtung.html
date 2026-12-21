@@ -55,7 +55,7 @@
     /* Aufbau */
     .rahmen { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 220px 1fr; gap: 28px; padding: 24px 20px 60px; }
     .nav { position: sticky; top: 76px; align-self: start; display: flex; flex-direction: column; gap: 2px; }
-    .nav button { justify-content: flex-start; border: 0; background: none; padding: 10px 12px; border-radius: 10px; color: #3a3d42; font-weight: 500; text-align: left; }
+    .nav button { justify-content: flex-start; border: 0; background: none; padding: 11px 14px; font-size: 15px; border-radius: 10px; color: #3a3d42; font-weight: 500; text-align: left; }
     .nav button:hover { background: #ebebea; }
     .nav button[aria-selected="true"] { background: var(--weiss); color: var(--rot); box-shadow: var(--schatten); font-weight: 600; }
     .nav button[aria-selected="true"]::after { content: ""; margin-left: auto; width: 6px; height: 6px; border-radius: 50%; background: var(--rot); }
@@ -179,11 +179,11 @@
 </header>
 <div class="rahmen">
   <nav class="nav reiter" role="tablist" aria-label="Bereiche">
-    <button type="button" role="tab" data-seite="uebersicht"><svg class="ico"><use href="#i-dash"/></svg>Übersicht</button>
-    <button type="button" role="tab" data-seite="fahrten"><svg class="ico"><use href="#i-weg"/></svg>Fahrten</button>
-    <button type="button" role="tab" data-seite="lok"><svg class="ico"><use href="#i-lok"/></svg>Lok &amp; Zentrale</button>
-    <button type="button" role="tab" data-seite="raum"><svg class="ico"><use href="#i-licht"/></svg>Licht &amp; Sound</button>
-    <button type="button" role="tab" data-seite="system"><svg class="ico"><use href="#i-werkzeug"/></svg>System</button>
+    <button type="button" role="tab" data-seite="uebersicht">Übersicht</button>
+    <button type="button" role="tab" data-seite="fahrten">Fahrten</button>
+    <button type="button" role="tab" data-seite="lok">Lok &amp; Zentrale</button>
+    <button type="button" role="tab" data-seite="raum">Licht &amp; Sound</button>
+    <button type="button" role="tab" data-seite="system">System</button>
   </nav>
 
 <main>
