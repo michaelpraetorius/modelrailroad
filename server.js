@@ -97,7 +97,7 @@ function startAbsagen() {
 }
 
 // ---- HTTP ---------------------------------------------------------------------
-const STAND = 'Weihnachtsfahrt 45 · 21.12.';
+const STAND = 'Weihnachtsfahrt 46 · 21.12.';
 
 const TYPEN = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -354,7 +354,11 @@ const server = http.createServer(async (req, res) => {
     }
     if (p === '/api/hue/lampen') {
       if (!einst.hue.ip || !einst.hue.schluessel) throw new Error('Erst „Hue verbinden“');
-      return json(res, 200, { lampen: await hue.lampen(einst.hue.ip, einst.hue.schluessel) });
+      const liste = await hue.lampen(einst.hue.ip, einst.hue.schluessel);
+      let karte = {};
+      try { karte = await hue.kerzenLampen(einst.hue.ip, einst.hue.schluessel); } catch {}
+      for (const l of liste) l.kerze = !!(karte[l.id] && karte[l.id].kerze);
+      return json(res, 200, { lampen: liste });
     }
     if (p === '/api/hue/probe' && req.method === 'POST') {
       if (ablauf.laeuft || ablauf.manuell.aktiv) throw new Error('Während einer Fahrt läuft die Lichtstimmung schon');

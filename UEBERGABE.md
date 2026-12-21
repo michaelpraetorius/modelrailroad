@@ -1,4 +1,4 @@
-# Christbaum-Express – Übergabe für die Weiterentwicklung (Stand: Version 45)
+# Christbaum-Express – Übergabe für die Weiterentwicklung (Stand: Version 46)
 
 Diese Datei ist für alle, die am Projekt weiterarbeiten – Menschen wie KI-Assistenten.
 Lies sie ganz, dann `LIESMICH.md` (Bedienung und Einrichtung).
@@ -120,7 +120,8 @@ Ereignis bearbeiten → „Sound“ → USB → wav → Datei auf „CS3“ zieh
 - Repo ist öffentlich: keine Zugangsdaten, Links mit Signatur oder persönliche Daten einchecken.
 - Hue: Schlüssel und Bridge-IP stehen nur in `einstellungen.json`; die API gibt den Schlüssel nur maskiert
   heraus. Licht-Fehler werden nur protokolliert und stoppen nie eine Fahrt. Höchstens eine Änderung
-  pro Sekunde je Lampe (Glimmen reihum alle 1,2 s). Vor der Fahrt wird der Zustand gemerkt und danach
+  pro Sekunde je Lampe. Kerzenflackern: Lampen mit Effekt „candle“ (API v2, `hue-application-key` = Schlüssel)
+  flackern selbst bei 30 %; andere nachgebaut, nur dunkler als das Kerzenlicht (bri 44–80). Vor der Fahrt wird der Zustand gemerkt und danach
   in 3 s zurückgesetzt (Helligkeit und Farbe nach `colormode`).
 - Hue schaltet nie etwas ein oder aus (kein `on` im Befehl, seit Version 43): Nur Lampen, die beim Start
   leuchten, machen mit; wer während der Fahrt eine Lampe ausschaltet, dem bleibt sie aus. Grund: Ein

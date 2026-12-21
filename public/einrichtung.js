@@ -89,7 +89,7 @@
       z.className = 'haken';
       const i = document.createElement('input');
       i.type = 'checkbox'; i.dataset.hue = l.id; i.checked = gewaehlt.has(String(l.id));
-      z.append(i, ' ' + l.name + (l.erreichbar === false ? ' (nicht erreichbar)' : ''));
+      z.append(i, ' ' + l.name + (l.erreichbar === false ? ' (nicht erreichbar)' : '') + (l.kerze ? ' 🕯️' : ''));
       box.appendChild(z);
     }
   }

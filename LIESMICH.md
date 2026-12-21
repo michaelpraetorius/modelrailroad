@@ -103,7 +103,7 @@ wieder angehalten. Die Handys spielen dabei nur Stimmen und Wind.
 In der Einrichtung unter **7 · Lichtstimmung**: „Bridge suchen“ (oder die IP aus der Hue-App eintragen),
 „Hue verbinden“ und innerhalb von 40 Sekunden den runden Knopf auf der Bridge drücken. Dann
 „Lampen holen“, die gewünschten Lampen anhaken, „Lichtstimmung an“ anhaken und **Speichern**.
-Bei jeder Fahrt werden diese Lampen in 5 Sekunden zu warmem Kerzenlicht gedimmt und glimmen sanft;
+Bei jeder Fahrt werden diese Lampen in 5 Sekunden zu warmem Kerzenlicht gedimmt und flackern wie Kerzen (neuere Hue-Lampen mit eingebautem Kerzeneffekt, in der Liste mit 🕯️ markiert);
 bei Ankunft, Anhalten oder „Fahrt beenden“ leuchten sie in 3 Sekunden wieder genau wie vorher.
 Es machen nur Lampen mit, die beim Start leuchten – die Lichtstimmung schaltet nie eine Lampe ein oder aus. Apple Home bleibt unberührt. Ist die Bridge nicht erreichbar, fährt der Zug trotzdem.
 
