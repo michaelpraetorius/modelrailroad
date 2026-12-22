@@ -85,6 +85,8 @@
     mZeigen();
     const na = einst.nachher || {};
     $('naAn').checked = !!na.an;
+    $('naLeiser').value = na.leiser || 70;
+    $('naLeiserText').textContent = `${$('naLeiser').value} %`;
     naPlaylistsZeigen([]);
     naGeraeteZeigen();
     const hp = einst.homepod || {};
@@ -202,6 +204,7 @@
     } catch (e) { if (!still) status(e.message, 'fehler'); }
   }
   $('naHolen').addEventListener('click', () => naHolen(false));
+  $('naLeiser').addEventListener('input', () => { $('naLeiserText').textContent = `${$('naLeiser').value} %`; });
   $('naProbe').addEventListener('click', async () => {
     try { await api('/api/nachher/probe', {}); status('Playlist startet in 4 Sekunden', 'ok'); }
     catch (e) { status(e.message, 'fehler'); }
@@ -260,7 +263,7 @@
     document.querySelectorAll('[data-karte]').forEach((i) => { e.karten[i.dataset.karte] = i.checked; });
     e.musik = { lautstaerke: Number($('mLaut').value) || 50,
       geraete: [...document.querySelectorAll('#mGeraete input[data-m]')].filter((i) => i.checked).map((i) => i.dataset.m) };
-    e.nachher = { an: $('naAn').checked, playlist: $('naPlaylist').value,
+    e.nachher = { an: $('naAn').checked, playlist: $('naPlaylist').value, leiser: Number($('naLeiser').value) || 70,
       geraete: [...document.querySelectorAll('#naGeraete input[data-na]')].filter((i) => i.checked).map((i) => i.dataset.na) };
     e.homepod = { an: $('hpAn').checked, lautstaerke: Number($('hpLaut').value) || 25,
       geraete: [...document.querySelectorAll('#hpGeraete input[data-hp]')].filter((i) => i.checked).map((i) => i.dataset.hp) };

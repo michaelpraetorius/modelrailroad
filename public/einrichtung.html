@@ -95,6 +95,7 @@
     details { margin-top: 12px; } details summary { cursor: pointer; color: var(--leise); font-size: 13px; }
     code { font-size: 12px; background: #f3f3f3; padding: 2px 7px; border-radius: 6px; }
 
+    input[type=range].regler { height: auto; padding: 0; border: 0; accent-color: var(--rot); }
     /* Schalter statt Häkchen */
     .haken { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; padding: 10px 0; font-weight: 500; font-size: 14px;
       border-bottom: 1px solid #f0f0f0; cursor: pointer; }
@@ -398,12 +399,15 @@
     </section>
     <section class="karte breit">
       <h2>Musik nach der Fahrt</h2>
-      <p class="klein">Nach jeder Fahrt spielt die Musik-App eine Playlist aus deiner Mediathek im Zufallsmodus – in der Lautstärke, die die Lautsprecher vorher hatten. Startet eine neue Fahrt, hält sie an. Nicht nach dem Hintergrund-Modus.</p>
+      <p class="klein">Nach jeder Fahrt spielt die Musik-App eine Playlist aus deiner Mediathek im Zufallsmodus – etwas leiser als die Bahn (einstellbar). Startet eine neue Fahrt, hält sie an. Nicht nach dem Hintergrund-Modus.</p>
       <label class="haken"><input type="checkbox" id="naAn">Musik nach der Fahrt an</label>
       <div class="zeile">
         <div><label for="naPlaylist">Playlist</label><select id="naPlaylist"><option value="">– Playlist wählen –</option></select></div>
         <button type="button" id="naHolen">Playlists laden</button>
       </div>
+      <label for="naLeiser">Lautstärke der Playlist: <span id="naLeiserText">70 %</span> der bisherigen</label>
+      <input id="naLeiser" type="range" min="20" max="100" step="5" value="70" class="regler">
+      <p class="klein">100 % = so laut wie vorher. Weniger = die Musik bleibt leiser als die Bahn.</p>
       <label>Lautsprecher</label>
       <div id="naGeraete"></div>
       <div class="zeile"><button type="button" id="naProbe">Ausprobieren</button></div>
