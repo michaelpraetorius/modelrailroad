@@ -98,7 +98,7 @@ function startAbsagen() {
 }
 
 // ---- HTTP ---------------------------------------------------------------------
-const STAND = 'Weihnachtsfahrt 66 · 21.12.';
+const STAND = 'Weihnachtsfahrt 67 · 22.12.';
 
 const TYPEN = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -375,6 +375,15 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/homepod/geraete') {
       if (!homepod.AUF_DEM_MAC) return json(res, 200, { mac: false, geraete: [] });
       return json(res, 200, { mac: true, dateien: require('fs').existsSync(homepod.BETT), geraete: await homepod.geraete() });
+    }
+    if (p === '/api/playlists') {
+      if (!homepod.AUF_DEM_MAC) return json(res, 200, { mac: false, playlists: [] });
+      return json(res, 200, { mac: true, playlists: await homepod.playlists() });
+    }
+    if (p === '/api/nachher/probe' && req.method === 'POST') {
+      if (ablauf.laeuft || ablauf.manuell.aktiv) throw new Error('Während einer Fahrt nicht');
+      ablauf.homepods.nachherStarten('probe');
+      return json(res, 200, { ok: true });
     }
     if (p === '/api/homepod/probe' && req.method === 'POST') {
       if (ablauf.laeuft || ablauf.manuell.aktiv) throw new Error('Während einer Fahrt laufen die HomePods schon');

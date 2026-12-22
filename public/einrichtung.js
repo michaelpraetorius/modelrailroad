@@ -83,6 +83,10 @@
     document.querySelectorAll('[data-karte]').forEach((i) => { i.checked = ka[i.dataset.karte] !== false; });
     $('mLaut').value = mu.lautstaerke || 50;
     mZeigen();
+    const na = einst.nachher || {};
+    $('naAn').checked = !!na.an;
+    naPlaylistsZeigen([]);
+    naGeraeteZeigen();
     const hp = einst.homepod || {};
     $('hpAn').checked = !!hp.an;
     $('hpLaut').value = hp.lautstaerke || 25;
@@ -165,6 +169,44 @@
     }
   }
 
+  // ---------- Musik nach der Fahrt ----------
+  function naPlaylistsZeigen(liste) {
+    const sel = $('naPlaylist');
+    const jetzt = ((einst.nachher || {}).playlist) || '';
+    const namen = [...new Set([...(liste || []), ...(jetzt ? [jetzt] : [])])];
+    sel.innerHTML = '<option value="">– Playlist wählen –</option>' +
+      namen.map((n) => `<option>${n.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</option>`).join('');
+    sel.value = jetzt;
+  }
+  function naGeraeteZeigen() {
+    const gewaehlt = new Set(((einst.nachher || {}).geraete || []));
+    const liste = mListe.length ? mListe : [...gewaehlt].map((k) => { const [name, art] = k.split('|'); return { name, art }; });
+    const box = $('naGeraete');
+    box.innerHTML = '';
+    for (const g of liste) {
+      const key = `${g.name}|${g.art || ''}`;
+      const z = document.createElement('label');
+      z.className = 'haken';
+      const i = document.createElement('input');
+      i.type = 'checkbox'; i.dataset.na = key; i.checked = gewaehlt.has(key);
+      z.append(i, ' ' + (/^computer$/i.test(g.art || '') ? `${g.name} (Kopfhörerausgang des Macs)` : `${g.name}${g.art ? ` (${g.art})` : ''}`));
+      box.appendChild(z);
+    }
+  }
+  async function naHolen(still) {
+    try {
+      const r = await api('/api/playlists');
+      if (!r.mac) { if (!still) status('Playlists gehen nur, wenn der Server auf dem Mac läuft', 'fehler'); return; }
+      naPlaylistsZeigen(r.playlists);
+      if (!still) status(`${r.playlists.length} Playlists gefunden`, 'ok');
+    } catch (e) { if (!still) status(e.message, 'fehler'); }
+  }
+  $('naHolen').addEventListener('click', () => naHolen(false));
+  $('naProbe').addEventListener('click', async () => {
+    try { await api('/api/nachher/probe', {}); status('Playlist startet in 4 Sekunden', 'ok'); }
+    catch (e) { status(e.message, 'fehler'); }
+  });
+
   // ---------- HomePods ----------
   let hpListe = [];
   function hpZeigen() {
@@ -218,6 +260,8 @@
     document.querySelectorAll('[data-karte]').forEach((i) => { e.karten[i.dataset.karte] = i.checked; });
     e.musik = { lautstaerke: Number($('mLaut').value) || 50,
       geraete: [...document.querySelectorAll('#mGeraete input[data-m]')].filter((i) => i.checked).map((i) => i.dataset.m) };
+    e.nachher = { an: $('naAn').checked, playlist: $('naPlaylist').value,
+      geraete: [...document.querySelectorAll('#naGeraete input[data-na]')].filter((i) => i.checked).map((i) => i.dataset.na) };
     e.homepod = { an: $('hpAn').checked, lautstaerke: Number($('hpLaut').value) || 25,
       geraete: [...document.querySelectorAll('#hpGeraete input[data-hp]')].filter((i) => i.checked).map((i) => i.dataset.hp) };
     return e;
@@ -423,7 +467,8 @@
     fuellen();
     pruefen();
     if (einst.hue && einst.hue.schluessel) hueHolen(true); // Namen der Lampen zeigen
-    api('/api/homepod/geraete').then((r) => { if (r.mac) { hpListe = r.geraete.filter((g) => !/^computer$/i.test(g.art || '')); hpZeigen(); mListe = r.geraete; mZeigen(); } }).catch(() => {});
+    api('/api/homepod/geraete').then((r) => { if (r.mac) { hpListe = r.geraete.filter((g) => !/^computer$/i.test(g.art || '')); hpZeigen(); mListe = r.geraete; mZeigen(); naGeraeteZeigen(); } }).catch(() => {});
+    naHolen(true);
   })();
   // volle Adresse der normalen Steuerung anzeigen
   fetch('/api/adressen').then((r) => r.json()).then((d) => {
