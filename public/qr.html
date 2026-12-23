@@ -42,6 +42,11 @@
       font-size: 40pt; line-height: 1.1; color: #f1e6c6;
       text-shadow: 2px 2px 0 #7d3022, 0 2px 14px rgba(0,0,0,.85);
     }
+    .welche {
+      position: absolute; z-index: 1; top: 25mm; left: 0; right: 0; text-align: center;
+      font-style: italic; font-size: 15pt; color: #efe3c2; text-shadow: 0 1px 2px #000, 0 0 10px rgba(0,0,0,.9);
+    }
+    .welche b { font: 400 15pt 'Bevan', Georgia, serif; font-style: normal; text-transform: uppercase; letter-spacing: .03em; color: #cfa458; text-shadow: 2px 2px 0 #3b2408; }
     .unten {
       flex: 1; display: flex; align-items: center; gap: 7mm; padding: 0 10mm 8mm;
       margin-top: -10mm; position: relative; z-index: 1;
@@ -95,10 +100,11 @@
   <div class="hinten"></div>
   <div class="werkzeug">
     Adresse: <select id="wahl"></select>
+    Fahrt: <select id="fahrt"><option value="">Alle Fahrten zur Auswahl</option></select>
     <button onclick="print()">Drucken</button>
   </div>
   <div class="karte">
-    <div class="bild"><h1>Christbaum-Express</h1></div>
+    <div class="bild"><h1>Christbaum-Express</h1><div class="welche" id="welche" hidden></div></div>
     <div class="unten">
       <div class="tafel"><div id="qr"></div></div>
       <div class="text">
@@ -106,7 +112,7 @@
         <ol>
           <li>Kamera öffnen und auf den Code halten</li>
           <li>Auf den Link tippen</li>
-          <li>Eine Fahrt aussuchen und losfahren</li>
+          <li id="schritt3">Eine Fahrt aussuchen und losfahren</li>
         </ol>
         <div class="url" id="url"></div>
       </div>
@@ -115,6 +121,30 @@
   <script src="vendor/qrcode.js"></script>
   <script>
     const wahl = document.getElementById('wahl');
+    const fahrt = document.getElementById('fahrt');
+    const namen = {};
+    function neu() {
+      const art = fahrt.value;
+      zeichnen(wahl.value + (art ? '?fahrt=' + art : ''));
+      const w = document.getElementById('welche');
+      w.hidden = !art;
+      if (art) w.innerHTML = '';
+      if (art) { const b = document.createElement('b'); b.textContent = namen[art].txt; w.append(b); if (namen[art].unter) w.append(document.createElement('br'), namen[art].unter); }
+      document.getElementById('schritt3').textContent = art ? 'Den Knopf drücken – und los geht’s' : 'Eine Fahrt aussuchen und losfahren';
+    }
+    // Die Fahrten so, wie sie gerade auf der Startseite zu sehen sind
+    fetch('/', { cache: 'no-store' }).then((r) => r.text()).then((html) => {
+      const d = new DOMParser().parseFromString(html, 'text/html');
+      for (const k of d.querySelectorAll('.karte[data-art]')) {
+        const txt = (k.querySelector('.txt')?.textContent || k.dataset.art).trim();
+        const unter = (k.querySelector('.unter')?.textContent || '').trim();
+        namen[k.dataset.art] = { txt, unter };
+        fahrt.add(new Option(unter ? `${txt} – ${unter}` : txt, k.dataset.art));
+      }
+      const gewuenscht = new URLSearchParams(location.search).get('fahrt');
+      if (gewuenscht && namen[gewuenscht]) { fahrt.value = gewuenscht; if (wahl.value) neu(); }
+    });
+    fahrt.onchange = neu;
     function zeichnen(url) {
       const q = qrcode(0, 'M');
       q.addData(url);
@@ -135,8 +165,8 @@
       const hier = location.origin + '/';
       if (!/localhost|127\.0\.0\.1/.test(hier) && !liste.includes(hier)) liste.unshift(hier);
       for (const a of liste) wahl.add(new Option(a, a));
-      wahl.onchange = () => zeichnen(wahl.value);
-      zeichnen(liste[0]);
+      wahl.onchange = neu;
+      neu();
     });
   </script>
 </body>

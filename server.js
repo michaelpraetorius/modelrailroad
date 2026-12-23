@@ -98,7 +98,7 @@ function startAbsagen() {
 }
 
 // ---- HTTP ---------------------------------------------------------------------
-const STAND = 'Weihnachtsfahrt 69 · 23.12.';
+const STAND = 'Weihnachtsfahrt 70 · 23.12.';
 
 const TYPEN = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -222,6 +222,11 @@ function datei(req, res, pfad) {
         if (MIT_LIED.includes(art) && !ablauf.musikEreignisFuer(art)) return '';
         return block;
       });
+      // QR-Code für nur eine Fahrt: /?fahrt=kurzmac zeigt nur dieses Schild (falls es sichtbar ist)
+      const nur = new URL(req.url, 'http://x').searchParams.get('fahrt');
+      if (nur && /^\w+$/.test(nur) && html.includes(`<!-- karte:${nur} -->`)) {
+        html = html.replace(/<!-- karte:(\w+) -->[\s\S]*?<!-- \/karte -->\s*/g, (block, art) => (art === nur ? block : ''));
+      }
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
       return res.end(req.method === 'HEAD' ? undefined : html);
     } catch (e) { console.log('[index]', e.message); }
