@@ -6,40 +6,110 @@
   <title>Christbaum-Express – QR-Code</title>
   <link rel="icon" href="icon.svg">
   <style>
-    @page { size: A5; margin: 0; }
-    body { margin: 0; font-family: Georgia, "Times New Roman", serif; background: #e9e4d8; color: #0c3326; }
-    .karte {
-      width: 148mm; min-height: 200mm; margin: 10mm auto; box-sizing: border-box;
-      padding: 14mm 12mm; background: #fff8e7; border: 3mm solid #c8102e; outline: 1.2mm solid #f2c14e; outline-offset: -6mm;
-      text-align: center; position: relative;
+    /* QR-Karte im Look der Startseite: Winterbild mit Zug und Bahnhof, Schreibschrift, Lokrot und Messing.
+       Bild aus public/bild/ (hintergrund.jpg/.png/.webp) – fehlt es, bleibt eine Winternacht. */
+    @font-face { font-family: 'Bevan'; src: url(schrift/bevan.woff2) format('woff2'); font-display: swap; }
+    @font-face { font-family: 'Pinyon Script'; src: url(schrift/pinyon-script.woff2) format('woff2'); font-display: swap; }
+    @page { size: A5 portrait; margin: 0; }
+    :root { --creme: #f3ead8; --messing: #c2a16a; --lack: #7d2620; --nacht: #0b1712; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      min-height: 100vh; background: #050b09; color: var(--creme);
+      font-family: Georgia, "Times New Roman", serif;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
     }
-    h1 { font-size: 30pt; margin: 0 0 2mm; color: #c8102e; }
-    .baum { font-size: 40pt; line-height: 1; }
-    p { font-size: 17pt; margin: 3mm 0; line-height: 1.3; }
-    #qr { margin: 6mm auto 4mm; width: 90mm; height: 90mm; }
-    #qr svg { width: 100%; height: 100%; display: block; }
-    .url { font-family: ui-monospace, Menlo, monospace; font-size: 12pt; color: #555; word-break: break-all; }
-    .schritte { font-size: 15pt; text-align: left; display: inline-block; margin-top: 4mm; }
-    .werkzeug { max-width: 148mm; margin: 0 auto; padding: 6mm 0 0; font-family: -apple-system, sans-serif; font-size: 14px; }
-    .werkzeug select, .werkzeug button { font-size: 14px; padding: 6px 10px; }
-    @media print { body { background: none; } .werkzeug { display: none; } .karte { margin: 0 auto; } }
+    /* Bildschirm: dasselbe Bild unscharf dahinter */
+    .hinten { position: fixed; inset: 0; background: var(--bild, none) center / cover; filter: blur(28px) brightness(.35); transform: scale(1.1); }
+
+    .karte {
+      position: relative; width: 148mm; height: 210mm; margin: 8mm auto; overflow: hidden;
+      background: var(--nacht); box-shadow: 0 20px 60px rgba(0,0,0,.6);
+      display: flex; flex-direction: column;
+    }
+    .bild {
+      position: relative; flex: 0 0 130mm;
+      background: var(--bild, linear-gradient(#081410, #13283a)) 50% 58% / cover no-repeat;
+    }
+    /* oben ein Hauch Dunkel für die Schrift, unten weich in die Nacht */
+    .bild::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(to bottom, rgba(0,0,0,.55) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 72%, var(--nacht) 100%);
+    }
+    h1 {
+      position: absolute; z-index: 1; top: 6mm; left: 0; right: 0; margin: 0; text-align: center;
+      font-family: 'Pinyon Script', 'Snell Roundhand', cursive; font-weight: 400;
+      font-size: 40pt; line-height: 1.1; color: #f1e6c6;
+      text-shadow: 2px 2px 0 #7d3022, 0 2px 14px rgba(0,0,0,.85);
+    }
+    .unten {
+      flex: 1; display: flex; align-items: center; gap: 7mm; padding: 0 10mm 8mm;
+      margin-top: -10mm; position: relative; z-index: 1;
+    }
+    /* QR auf einer Cremetafel mit Messingrahmen */
+    .tafel {
+      flex: 0 0 62mm; height: 62mm; padding: 3.5mm; background: #fff8ec;
+      box-shadow: inset 0 0 0 1.2mm #fff8ec, inset 0 0 0 1.6mm var(--messing), 0 3mm 8mm rgba(0,0,0,.5);
+      border-radius: 2mm;
+    }
+    #qr, #qr svg { width: 100%; height: 100%; display: block; }
+    .text { flex: 1; }
+    .los {
+      font-family: 'Bevan', Georgia, serif; text-transform: uppercase; letter-spacing: .03em;
+      font-size: 17pt; line-height: 1.1; color: #cfa458; margin: 0 0 3mm;
+      -webkit-text-stroke: .6px #3b2408; text-shadow: 2px 2px 0 #8e3526;
+    }
+    ol { margin: 0; padding: 0; list-style: none; counter-reset: n; }
+    li {
+      counter-increment: n; position: relative; padding-left: 8mm; margin: 0 0 2.2mm;
+      font-style: italic; font-size: 12.5pt; line-height: 1.25; color: #efe3c2;
+    }
+    li::before {
+      content: counter(n); position: absolute; left: 0; top: .1em; width: 5.4mm; height: 5.4mm; border-radius: 50%;
+      font: 700 9pt/5.4mm Georgia, serif; font-style: normal; text-align: center;
+      background: var(--lack); color: var(--creme); box-shadow: 0 0 0 .35mm var(--messing);
+    }
+    .url { margin-top: 3mm; font-family: ui-monospace, Menlo, monospace; font-size: 8.5pt; color: rgba(243,234,216,.55); word-break: break-all; }
+
+    .werkzeug {
+      position: relative; z-index: 1; max-width: 148mm; margin: 0 auto; padding: 14px 0 0;
+      font: 14px -apple-system, BlinkMacSystemFont, sans-serif; color: var(--creme);
+      display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+    }
+    .werkzeug select, .werkzeug button {
+      font: inherit; padding: 7px 12px; border-radius: 8px; border: 1px solid rgba(243,234,216,.4);
+      background: rgba(0,0,0,.35); color: var(--creme);
+    }
+    .werkzeug button { background: var(--lack); border-color: var(--messing); cursor: pointer; }
+    @media print {
+      body { background: none; min-height: 0; }
+      .hinten, .werkzeug { display: none; }
+      .karte { margin: 0; box-shadow: none; }
+    }
+    @media screen and (max-width: 600px) {
+      .karte { transform-origin: top center; zoom: .62; }
+    }
   </style>
 </head>
 <body>
+  <div class="hinten"></div>
   <div class="werkzeug">
     Adresse: <select id="wahl"></select>
     <button onclick="print()">Drucken</button>
   </div>
   <div class="karte">
-    <div class="baum">🎄🚂</div>
-    <h1>Christbaum-Express</h1>
-    <p>Mit dem Handy scannen –<br>und der Zug fährt los!</p>
-    <div id="qr"></div>
-    <div class="url" id="url"></div>
-    <div class="schritte">
-      1. Kamera öffnen und auf das Bild halten<br>
-      2. Auf den Link tippen<br>
-      3. Den großen roten Knopf drücken
+    <div class="bild"><h1>Christbaum-Express</h1></div>
+    <div class="unten">
+      <div class="tafel"><div id="qr"></div></div>
+      <div class="text">
+        <p class="los">Einsteigen,<br>bitte!</p>
+        <ol>
+          <li>Kamera öffnen und auf den Code halten</li>
+          <li>Auf den Link tippen</li>
+          <li>Eine Fahrt aussuchen und losfahren</li>
+        </ol>
+        <div class="url" id="url"></div>
+      </div>
     </div>
   </div>
   <script src="vendor/qrcode.js"></script>
@@ -49,9 +119,16 @@
       const q = qrcode(0, 'M');
       q.addData(url);
       q.make();
-      document.getElementById('qr').innerHTML = q.createSvgTag({ cellSize: 8, margin: 2, scalable: true });
+      document.getElementById('qr').innerHTML = q.createSvgTag({ cellSize: 8, margin: 1, scalable: true });
       document.getElementById('url').textContent = url;
     }
+    // Dasselbe Winterbild wie auf der Startseite
+    (async () => {
+      for (const name of ['hintergrund.jpg', 'hintergrund.png', 'hintergrund.webp']) {
+        const ok = await fetch('bild/' + name, { method: 'HEAD', cache: 'no-store' }).then((r) => r.ok).catch(() => false);
+        if (ok) { document.documentElement.style.setProperty('--bild', `url("bild/${name}")`); break; }
+      }
+    })();
     fetch('/api/adressen').then((r) => r.json()).then(({ adressen }) => {
       const liste = adressen.length ? adressen : [location.origin + '/'];
       // Wird die Seite schon über die richtige Adresse geöffnet, diese zuerst
