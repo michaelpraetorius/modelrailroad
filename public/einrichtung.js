@@ -73,10 +73,6 @@
     $('lokinfo').textContent = einst.lok.uid !== null && einst.lok.uid !== undefined
       ? `Gespeichert: ${einst.lok.name || 'Lok'} (UID 0x${Number(einst.lok.uid).toString(16)})` : 'Noch keine Lok gespeichert.';
     funktionenBauen();
-    const si = einst.sicher || {};
-    $('siAn').checked = !!si.an;
-    $('siSub').value = si.subdomain || '';
-    $('siToken').value = si.token || '';
     const h = einst.hue || {};
     $('hueAn').checked = !!h.an;
     $('hueIp').value = h.ip || '';
@@ -271,36 +267,8 @@
       geraete: [...document.querySelectorAll('#naGeraete input[data-na]')].filter((i) => i.checked).map((i) => i.dataset.na) };
     e.homepod = { an: $('hpAn').checked, lautstaerke: Number($('hpLaut').value) || 25,
       geraete: [...document.querySelectorAll('#hpGeraete input[data-hp]')].filter((i) => i.checked).map((i) => i.dataset.hp) };
-    e.sicher = { ...(e.sicher || {}), an: $('siAn').checked, subdomain: $('siSub').value.trim().toLowerCase().replace(/\.duckdns\.org$/, ''),
-      token: $('siToken').value.trim() };
     return e;
   }
-
-  // ---------- Sichere Verbindung ----------
-  async function sicherZeigen() {
-    let st;
-    try { st = await api('/api/sicher'); } catch { return; }
-    const t = $('siStatus');
-    if (st.laeuft) t.textContent = 'Zertifikat wird geholt … (etwa 1–2 Minuten)';
-    else if (st.adresse) t.innerHTML = `Aktiv ✓ – <b>${st.adresse}</b> · gültig bis ${new Date(st.bis).toLocaleDateString('de-DE')}, erneuert sich selbst`;
-    else if (st.fehler) t.textContent = 'Fehler: ' + st.fehler;
-    else if (st.bis && !st.an) t.textContent = 'Zertifikat vorhanden, aber ausgeschaltet.';
-    else t.textContent = 'Noch kein Zertifikat.';
-    t.style.color = st.fehler && !st.laeuft ? 'var(--rot)' : '';
-    $('siProtokoll').innerHTML = '';
-    for (const z of st.protokoll || []) { const li = document.createElement('li'); li.textContent = z; $('siProtokoll').append(li); }
-    $('siHolen').disabled = st.laeuft;
-    if (st.laeuft) setTimeout(sicherZeigen, 2000);
-  }
-  $('siHolen').addEventListener('click', async () => {
-    try {
-      if (!$('siAn').checked) { $('siAn').checked = true; }
-      await autoSpeichern();
-      await api('/api/sicher/holen', {});
-      sicherZeigen();
-    } catch (e) { status(e.message, 'fehler'); }
-  });
-  sicherZeigen();
 
   $('lokshole').addEventListener('click', async () => {
     const b = $('lokshole');
