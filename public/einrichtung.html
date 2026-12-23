@@ -82,6 +82,14 @@
     .karte > h2 + .zeile, .karte > h2 + .klein + .zeile { margin-top: 0; }
     .karte > h2 + .zeile label, .karte > h2 + .klein + .zeile label { margin-top: 0; }
     .karte > h2 + .haken, .karte > h2 + .klein + .haken { padding-top: 0; }
+    .qrliste { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; margin-top: 10px; }
+    .qrfeld { border: 1px solid var(--linie); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .qrfeld .bild { width: 100%; aspect-ratio: 1; }
+    .qrfeld .bild svg { width: 100%; height: 100%; display: block; }
+    .qrfeld b { font-size: 14px; line-height: 1.25; }
+    .qrfeld small { display: block; font-weight: 400; color: var(--leise); }
+    .qrfeld .knoepfe { display: flex; gap: 6px; margin-top: auto; }
+    .qrfeld .knoepfe button { flex: 1; padding: 7px 8px; font-size: 13px; }
     .klein { color: var(--leise); font-size: 13px; margin: 6px 0 10px; }
     label { display: block; margin: 14px 0 6px; font-size: 13px; font-weight: 600; color: #34373b; }
     input, select { width: 100%; height: 44px; font: inherit; padding: 0 12px; border: 1px solid #d5d5d5; border-radius: 10px; background: var(--weiss); color: var(--text); }
@@ -225,7 +233,7 @@
         <button type="button" data-test="richtung"><svg class="ico"><use href="#i-richtung"/></svg>Richtung wechseln</button>
         <button type="button" onclick="location.href='/steuerung'"><svg class="ico"><use href="#i-regler"/></svg>Selbst fahren</button>
         <button type="button" onclick="location.href='/'"><svg class="ico"><use href="#i-handy"/></svg>Seite der Familie</button>
-        <button type="button" onclick="location.href='/qr'"><svg class="ico"><use href="#i-qr"/></svg>QR-Code</button>
+        <button type="button" onclick="location.hash='fahrten';setTimeout(()=>document.getElementById('qrcodes').scrollIntoView({behavior:'smooth'}),50)"><svg class="ico"><use href="#i-qr"/></svg>QR-Code</button>
       </div>
       <p class="klein">„Probefahrt“ startet genau das, was der rote Knopf auf dem Telefon startet (Art der Fahrt unter „Fahrten“). Steuerung fürs Handy: <code id="steueradresse">/steuerung</code></p>
     </section>
@@ -253,6 +261,12 @@
       <div><b>Selbst fahren</b>
         <label class="haken"><input type="checkbox" data-karte="manuell">anzeigen</label></div>
     </div>
+    </section>
+    <section class="karte breit" id="qrcodes">
+      <h2>QR-Codes</h2>
+      <p class="klein">Zum Herunterladen als Bild, z. B. für den Etikettendrucker. „Alle Fahrten“ öffnet die normale Seite, die anderen nur das eine Schild.</p>
+      <div class="zeile" id="qrAdresseZeile" hidden><div><label for="qrAdresse">Adresse im Code</label><select id="qrAdresse"></select></div></div>
+      <div class="qrliste" id="qrListe"></div>
     </section>
     <section class="karte">
       <h2>Lied aus der Central Station</h2>
@@ -429,7 +443,7 @@
     </section>
     <section class="karte">
       <h2>Hinweise</h2>
-      <p class="klein">Diese Seite ist für dich, nicht für die Familie. Die Familie bekommt <a href="/">die große Seite</a> über den <a href="/qr">QR-Code</a>.</p>
+      <p class="klein">Diese Seite ist für dich, nicht für die Familie. Die Familie bekommt <a href="/">die große Seite</a> über den <a href="#fahrten" onclick="setTimeout(()=>document.getElementById('qrcodes').scrollIntoView(),50)">QR-Code</a>.</p>
       <p class="klein">Audio niemals im laufenden Betrieb an die Central Station stecken oder abziehen – nur bei ausgeschalteten Geräten, und am besten mit Masse-Trennfilter.</p>
     </section>
   </div>
@@ -454,6 +468,7 @@
     window.addEventListener('hashchange', () => zeige(location.hash.slice(1)));
   })();
 </script>
+<script src="vendor/qrcode.js"></script>
 <script src="einrichtung.js"></script>
 </body>
 </html>

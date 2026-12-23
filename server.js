@@ -98,7 +98,7 @@ function startAbsagen() {
 }
 
 // ---- HTTP ---------------------------------------------------------------------
-const STAND = 'Weihnachtsfahrt 70 · 23.12.';
+const STAND = 'Weihnachtsfahrt 71 · 23.12.';
 
 const TYPEN = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -232,7 +232,7 @@ function datei(req, res, pfad) {
     } catch (e) { console.log('[index]', e.message); }
   }
   if (rel === '/einrichtung') rel = '/einrichtung.html';
-  if (rel === '/qr') rel = '/qr.html';
+  if (rel === '/qr' || rel === '/qr.html') { res.writeHead(302, { Location: '/einrichtung#fahrten' }); return res.end(); }
   if (rel === '/geschichte') rel = '/geschichte.html';
   if (rel === '/steuerung') rel = '/steuerung.html';
   const voll = path.normalize(path.join(OEFFENTLICH, rel));

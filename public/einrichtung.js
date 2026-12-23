@@ -478,3 +478,79 @@
     if (d.adressen && d.adressen[0]) $('steueradresse').textContent = d.adressen[0] + 'steuerung';
   }).catch(() => {});
 })();
+
+
+// ---------- QR-Codes zum Herunterladen (PNG für den Etikettendrucker, SVG zum Skalieren) ----------
+(function () {
+  const liste = document.getElementById('qrListe');
+  const adresse = document.getElementById('qrAdresse');
+  if (!liste || typeof qrcode !== 'function') return;
+  let fahrten = [];
+
+  function code(url) { const q = qrcode(0, 'M'); q.addData(url); q.make(); return q; }
+  function dateiname(f) {
+    const roh = f.art ? `QR ${f.txt} ${f.unter}` : 'QR Christbaum-Express alle Fahrten';
+    return roh.replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/Ä/g, 'Ae').replace(/Ö/g, 'Oe').replace(/Ü/g, 'Ue').replace(/ß/g, 'ss')
+      .replace(/[^A-Za-z0-9 ._-]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function laden(blob, name) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+  // Scharfe Pixel: jedes Modul ganze Pixel, 4 Module weißer Rand (Ruhezone)
+  function png(q, name) {
+    const n = q.getModuleCount(), rand = 4, groesse = 1200;
+    const zelle = Math.max(1, Math.floor(groesse / (n + 2 * rand)));
+    const c = document.createElement('canvas');
+    c.width = c.height = zelle * (n + 2 * rand);
+    const g = c.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#000';
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) g.fillRect((x + rand) * zelle, (y + rand) * zelle, zelle, zelle);
+    c.toBlob((b) => laden(b, name + '.png'), 'image/png');
+  }
+  function svg(q, name) {
+    const text = q.createSvgTag({ cellSize: 10, margin: 40, scalable: true });
+    laden(new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n' + text], { type: 'image/svg+xml' }), name + '.svg');
+  }
+  function zeichnen() {
+    const basis = adresse.value || location.origin + '/';
+    liste.innerHTML = '';
+    for (const f of [{ art: '', txt: 'Alle Fahrten', unter: 'die normale Seite' }, ...fahrten]) {
+      const url = basis + (f.art ? '?fahrt=' + f.art : '');
+      const q = code(url);
+      const feld = document.createElement('div'); feld.className = 'qrfeld';
+      const bild = document.createElement('div'); bild.className = 'bild';
+      bild.innerHTML = q.createSvgTag({ cellSize: 4, margin: 8, scalable: true });
+      const titel = document.createElement('b'); titel.textContent = f.txt;
+      const unter = document.createElement('small'); unter.textContent = f.unter; titel.append(unter);
+      const k = document.createElement('div'); k.className = 'knoepfe';
+      const b1 = document.createElement('button'); b1.type = 'button'; b1.textContent = 'PNG'; b1.title = url;
+      const b2 = document.createElement('button'); b2.type = 'button'; b2.textContent = 'SVG'; b2.title = url;
+      b1.onclick = () => png(q, dateiname(f)); b2.onclick = () => svg(q, dateiname(f));
+      k.append(b1, b2); feld.append(bild, titel, k); liste.append(feld);
+    }
+  }
+  // Die Fahrten so, wie die Familie sie gerade sieht
+  async function fahrtenHolen() {
+    try {
+      const html = await fetch('/', { cache: 'no-store' }).then((r) => r.text());
+      const d = new DOMParser().parseFromString(html, 'text/html');
+      fahrten = [...d.querySelectorAll('.karte[data-art]')].map((k) => ({
+        art: k.dataset.art,
+        txt: (k.querySelector('.txt')?.textContent || k.dataset.art).trim(),
+        unter: (k.querySelector('.unter')?.textContent || '').trim(),
+      }));
+    } catch { fahrten = []; }
+    zeichnen();
+  }
+  fetch('/api/adressen').then((r) => r.json()).then(({ adressen }) => {
+    const l = adressen && adressen.length ? adressen : [location.origin + '/'];
+    for (const a of l) adresse.add(new Option(a, a));
+    document.getElementById('qrAdresseZeile').hidden = l.length < 2;
+    adresse.onchange = zeichnen;
+    fahrtenHolen();
+  }).catch(fahrtenHolen);
+  // Schilder ein-/ausgeschaltet → nach dem automatischen Speichern neu
+  document.querySelectorAll('[data-karte]').forEach((h) => h.addEventListener('change', () => setTimeout(fahrtenHolen, 1500)));
+})();
