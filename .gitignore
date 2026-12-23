@@ -1,6 +1,7 @@
 # Eigenes – bleibt nur auf dem Mac bzw. Pi
 einstellungen.json
 einstellungen.json.tmp
+zertifikat/
 protokoll/
 node-v*/
 public/musik/*

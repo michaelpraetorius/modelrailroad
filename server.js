@@ -98,7 +98,7 @@ function startAbsagen() {
 }
 
 // ---- HTTP ---------------------------------------------------------------------
-const STAND = 'Weihnachtsfahrt 71 · 23.12.';
+const STAND = 'Weihnachtsfahrt 72 · 23.12.';
 
 const TYPEN = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -143,7 +143,16 @@ function adressen() {
   }
   // Heimnetz (192.168.…) zuerst
   liste.sort((a, b) => (b.adresse.startsWith('192.168.') ? 1 : 0) - (a.adresse.startsWith('192.168.') ? 1 : 0));
-  return liste.map((x) => `http://${x.adresse}${PORT === 80 ? '' : ':' + PORT}/`);
+  const normal = liste.map((x) => `http://${x.adresse}${PORT === 80 ? '' : ':' + PORT}/`);
+  // Mit sicherer Verbindung zuerst die https-Adresse (ohne Warnung in Safari)
+  const s = typeof sicher !== 'undefined' && sicher.adresse();
+  return s ? [s, ...normal] : normal;
+}
+function heimIp() {
+  for (const netze of Object.values(os.networkInterfaces())) {
+    for (const n of netze || []) if (n.family === 'IPv4' && !n.internal && n.address.startsWith('192.168.')) return n.address;
+  }
+  return null;
 }
 
 // Kommt die Anfrage vom Mac selbst (Einrichtung im Browser am Mac)? Dann bleibt diese
@@ -342,16 +351,26 @@ const server = http.createServer(async (req, res) => {
     // ---- Einrichtung ----
     // Den Hue-Schlüssel nie an Handys ausliefern (jeder im WLAN kann diese Seite öffnen)
     const HUE_MASKE = '••• gekoppelt •••';
-    const ohneSchluessel = (e) => ({ ...e, hue: { ...e.hue, schluessel: e.hue && e.hue.schluessel ? HUE_MASKE : '' } });
+    const ohneSchluessel = (e) => ({ ...e, hue: { ...e.hue, schluessel: e.hue && e.hue.schluessel ? HUE_MASKE : '' },
+      sicher: { ...e.sicher, token: e.sicher && e.sicher.token ? HUE_MASKE : '' } });
     if (p === '/api/einstellungen' && req.method === 'GET') return json(res, 200, ohneSchluessel(einst));
     if (p === '/api/einstellungen' && req.method === 'POST') {
       const neu = await koerper(req);
       if (neu.hue && (neu.hue.schluessel === HUE_MASKE || neu.hue.schluessel === undefined)) neu.hue.schluessel = einst.hue.schluessel;
+      if (!neu.sicher || neu.sicher.token === HUE_MASKE || neu.sicher.token === undefined) neu.sicher = { ...(neu.sicher || einst.sicher), token: einst.sicher.token };
       einst = E.mischen(E.VORGABEN, neu);
       E.speichern(einst);
+      try { sicher.starteServer(); } catch (e) { console.log('[https]', e.message); }
       cs3.setzeHost(einst.cs3.host);
       verteilen();
       return json(res, 200, ohneSchluessel(einst));
+    }
+    // ---- Sichere Verbindung (HTTPS über DuckDNS + Let's Encrypt) ----
+    if (p === '/api/sicher' && req.method === 'GET') return json(res, 200, sicher.status());
+    if (p === '/api/sicher/holen' && req.method === 'POST') {
+      sicher.holen().catch(() => {}); // läuft im Hintergrund, Fortschritt über /api/sicher
+      await new Promise((r) => setTimeout(r, 300));
+      return json(res, 200, sicher.status());
     }
     // ---- Philips Hue (Einrichtung, Abschnitt 7) ----
     if (p === '/api/hue/suchen') return json(res, 200, { bridges: await hue.suchen() });
@@ -449,11 +468,15 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
+// Sichere Verbindung: derselbe Ablauf zusätzlich über HTTPS
+const { Sicher } = require('./lib/sicher');
+var sicher = new Sicher({ handler: server.listeners('request')[0], einst: () => einst, ipHolen: heimIp });
+try { sicher.start(); } catch (e) { console.log('[https]', e.message); }
+
 server.listen(PORT, () => {
   console.log('');
   console.log('  🎄  Christbaum-Express läuft  (' + STAND + ')');
   for (const a of adressen()) console.log(`      ${a}`);
-  console.log(`      QR-Code zum Ausdrucken: ${adressen()[0] || `http://localhost:${PORT}/`}qr`);
   console.log(`      Normale Steuerung:      ${adressen()[0] || `http://localhost:${PORT}/`}steuerung`);
   console.log(`      Einrichtung:            ${adressen()[0] || `http://localhost:${PORT}/`}einrichtung`);
   console.log(`      Central Station:        ${cs3.host}`);

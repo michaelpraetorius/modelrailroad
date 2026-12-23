@@ -441,6 +441,18 @@
     </div>
     <ul id="updateliste" class="klein"></ul>
     </section>
+    <section class="karte breit">
+      <h2>Sichere Verbindung (HTTPS)</h2>
+      <p class="klein">Damit Safari beim Scannen nicht „Diese Verbindung ist nicht sicher“ zeigt. Braucht einen kostenlosen Namen bei <a href="https://www.duckdns.org" target="_blank" rel="noopener">duckdns.org</a> (Anmeldung z. B. mit Google oder GitHub, dort eine Subdomain anlegen). Danach die QR-Codes neu herunterladen.</p>
+      <label class="haken"><input type="checkbox" id="siAn">Sichere Verbindung verwenden</label>
+      <div class="zeile">
+        <div><label for="siSub">DuckDNS-Subdomain</label><input id="siSub" placeholder="z. B. christbaum-express" autocomplete="off" spellcheck="false"></div>
+        <div><label for="siToken">DuckDNS-Token</label><input id="siToken" type="password" placeholder="steht oben auf duckdns.org" autocomplete="off"></div>
+      </div>
+      <div class="zeile"><button type="button" id="siHolen">Zertifikat holen</button></div>
+      <p id="siStatus" class="klein"></p>
+      <ul id="siProtokoll" class="klein"></ul>
+    </section>
     <section class="karte">
       <h2>Hinweise</h2>
       <p class="klein">Diese Seite ist für dich, nicht für die Familie. Die Familie bekommt <a href="/">die große Seite</a> über den <a href="#fahrten" onclick="setTimeout(()=>document.getElementById('qrcodes').scrollIntoView(),50)">QR-Code</a>.</p>

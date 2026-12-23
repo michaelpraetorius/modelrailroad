@@ -1,4 +1,4 @@
-# Christbaum-Express – Übergabe für die Weiterentwicklung (Stand: Version 71)
+# Christbaum-Express – Übergabe für die Weiterentwicklung (Stand: Version 72)
 
 Diese Datei ist für alle, die am Projekt weiterarbeiten – Menschen wie KI-Assistenten.
 Lies sie ganz, dann `LIESMICH.md` (Bedienung und Einrichtung).
@@ -149,3 +149,13 @@ Ereignis bearbeiten → „Sound“ → USB → wav → Datei auf „CS3“ zieh
 - Eigene Box statt Central Station: Raspberry Pi + CAN-Platine an der Märklin-Gleisbox 60116
   (zweite Mobile-Station-Buchse, 10-polig Mini-DIN), z. B. mit can2lan als CS2-Gateway.
 - Lokfunktionen automatisch aus der Funktionsliste der Zentrale zuordnen (für andere Loks).
+
+
+## Sichere Verbindung (HTTPS, ab Version 72)
+
+- Safari warnt seit iOS 26 bei jeder `http://`-Seite („Diese Verbindung ist nicht sicher“). Deshalb läuft die App zusätzlich über `https://<name>.duckdns.org:8443/`.
+- Name: kostenlos bei DuckDNS, zeigt auf die Heimnetz-IP des Macs (192.168.5.117). Zertifikat: Let's Encrypt mit DNS-Prüfung über die DuckDNS-Schnittstelle, eigener ACME-Client in `lib/acme.js` (nur Node-Bordmittel, läuft auch auf dem Pi). Verwaltung in `lib/sicher.js`.
+- Einrichtung → System → „Sichere Verbindung (HTTPS)“: Subdomain und Token eintragen, „Zertifikat holen“. Token nur in `einstellungen.json`, Zertifikate in `zertifikat/` (beides in .gitignore).
+- Erneuert sich selbst, wenn weniger als 30 Tage übrig sind (Prüfung beim Start und alle 12 Stunden), und hält die IP bei DuckDNS aktuell. Die QR-Codes nehmen automatisch die https-Adresse.
+- `http://…:8080` läuft unverändert weiter (Kurzbefehle, Siri, Einrichtung am Mac).
+- Test ohne Let's Encrypt: Pebble mit `ACME_VERZEICHNIS`, `ACME_CA`, `DUCKDNS_BASIS` (siehe `lib/sicher.js`).
