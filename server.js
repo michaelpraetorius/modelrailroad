@@ -98,7 +98,7 @@ function startAbsagen() {
 }
 
 // ---- HTTP ---------------------------------------------------------------------
-const STAND = 'Weihnachtsfahrt 78 · 24.12.';
+const STAND = 'Weihnachtsfahrt 79 · 24.12.';
 
 const TYPEN = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -310,6 +310,7 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     if (req.method === 'POST' && p === '/api/halt') {
+      if (ablauf.laeuft || ablauf.manuell.aktiv) console.log(`[fahrt] ${new Date().toLocaleTimeString('de-DE')} angehalten von ${(req.socket.remoteAddress || '').replace('::ffff:', '')}`);
       startAbsagen();
       ablauf.anhalten();
       return json(res, 200, { ok: true });
