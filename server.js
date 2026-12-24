@@ -98,7 +98,7 @@ function startAbsagen() {
 }
 
 // ---- HTTP ---------------------------------------------------------------------
-const STAND = 'Weihnachtsfahrt 74 · 24.12.';
+const STAND = 'Weihnachtsfahrt 75 · 24.12.';
 
 const TYPEN = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -380,6 +380,10 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/homepod/geraete') {
       if (!homepod.AUF_DEM_MAC) return json(res, 200, { mac: false, geraete: [] });
       return json(res, 200, { mac: true, dateien: require('fs').existsSync(homepod.BETT), geraete: await homepod.geraete() });
+    }
+    if (p === '/api/musik-app') {
+      if (!homepod.AUF_DEM_MAC) return json(res, 200, { mac: false });
+      return json(res, 200, { mac: true, ...(await homepod.musikJetzt()) });
     }
     if (p === '/api/playlists') {
       if (!homepod.AUF_DEM_MAC) return json(res, 200, { mac: false, playlists: [] });
